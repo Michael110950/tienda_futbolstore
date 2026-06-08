@@ -1,0 +1,65 @@
+{% extends 'tienda/base.html' %}
+
+{% block title %}Iniciar Sesión - FútbolStore{% endblock %}
+
+{% block content %}
+<div class="max-w-md mx-auto">
+    <div class="bg-white rounded-lg shadow-lg p-8">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <i class="fas fa-sign-in-alt text-5xl text-blue-600 mb-4"></i>
+            <h1 class="text-3xl font-bold text-gray-800">Iniciar Sesión</h1>
+            <p class="text-gray-600 mt-2">Ingresa a tu cuenta</p>
+        </div>
+
+        <!-- Formulario -->
+        <form method="post" class="space-y-6">
+            {% csrf_token %}
+            
+            <!-- Username -->
+            <div>
+                <label for="{{ form.username.id_for_label }}" class="block text-gray-700 font-medium mb-2">
+                    <i class="fas fa-user mr-2"></i>Usuario
+                </label>
+                {{ form.username }}
+                {% if form.username.errors %}
+                    <p class="text-red-500 text-sm mt-1">{{ form.username.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <!-- Password -->
+            <div>
+                <label for="{{ form.password.id_for_label }}" class="block text-gray-700 font-medium mb-2">
+                    <i class="fas fa-lock mr-2"></i>Contraseña
+                </label>
+                {{ form.password }}
+                {% if form.password.errors %}
+                    <p class="text-red-500 text-sm mt-1">{{ form.password.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <!-- Submit Button -->
+            <button type="submit" class="w-full bg-blue-600 text-white py-3 rounded-lg font-bold hover:bg-blue-700 transition">
+                <i class="fas fa-sign-in-alt mr-2"></i>Iniciar Sesión
+            </button>
+        </form>
+
+        <!-- Register Link -->
+        <div class="mt-6 text-center">
+            <p class="text-gray-600">
+                ¿No tienes cuenta? 
+                <a href="{% url 'tienda:registro' %}" class="text-blue-600 hover:text-blue-700 font-medium">
+                    Regístrate aquí
+                </a>
+            </p>
+        </div>
+
+        <!-- Back to Home -->
+        <div class="mt-4 text-center">
+            <a href="{% url 'tienda:home' %}" class="text-gray-500 hover:text-gray-700">
+                <i class="fas fa-arrow-left mr-2"></i>Volver al inicio
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

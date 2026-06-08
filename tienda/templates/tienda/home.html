@@ -1,0 +1,162 @@
+{% extends 'tienda/base.html' %}
+{% load tienda_extras %}
+
+{% block title %}Inicio - FútbolStore{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="bg-gradient-to-r from-blue-600 to-blue-800 text-white rounded-lg p-12 mb-12 text-center">
+    <h1 class="text-5xl font-bold mb-4">Bienvenido a FútbolStore</h1>
+    <p class="text-xl mb-8">Los mejores productos deportivos para tu pasión por el fútbol</p>
+    <a href="{% url 'tienda:lista_productos' %}" class="bg-white text-blue-600 px-8 py-3 rounded-lg font-bold hover:bg-gray-100 transition inline-block">
+        Ver Productos <i class="fas fa-arrow-right ml-2"></i>
+    </a>
+</div>
+
+<!-- Categorías -->
+<div class="mb-12">
+    <h2 class="text-3xl font-bold mb-6 text-gray-800">Categorías</h2>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {% for categoria in categorias %}
+        <a href="{% url 'tienda:lista_productos' %}?categoria={{ categoria.id }}" class="bg-white rounded-lg shadow-md p-6 hover:shadow-xl transition transform hover:-translate-y-1">
+            <div class="text-center">
+                <div class="text-5xl mb-4">
+                    {% if 'Camiseta' in categoria.nombre %}
+                        <i class="fas fa-tshirt text-blue-500"></i>
+                    {% elif 'Zapato' in categoria.nombre or 'Calzado' in categoria.nombre %}
+                        <i class="fas fa-shoe-prints text-green-500"></i>
+                    {% elif 'Balon' in categoria.nombre or 'Balón' in categoria.nombre %}
+                        <i class="fas fa-futbol text-red-500"></i>
+                    {% else %}
+                        <i class="fas fa-shopping-bag text-purple-500"></i>
+                    {% endif %}
+                </div>
+                <h3 class="text-xl font-bold text-gray-800">{{ categoria.nombre }}</h3>
+                <p class="text-gray-600 mt-2">{{ categoria.descripcion|truncatewords:10 }}</p>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Alerta de Descuento Personal -->
+{% if user.is_authenticated %}
+    {% load tz %}
+    {% now "U" as current_timestamp %}
+    {% for descuento in user.descuentos_personales.all %}
+        {% if descuento.activo and descuento.esta_vigente %}
+        <div class="mb-8 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-lg p-6 shadow-lg">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <div class="bg-white text-purple-600 rounded-full w-16 h-16 flex items-center justify-center">
+                        <i class="fas fa-gift text-3xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-2xl font-bold">{{ descuento.nombre }}</h3>
+                        <p class="text-purple-100">{{ descuento.descripcion }}</p>
+                        <p class="text-sm text-purple-200 mt-1">
+                            <i class="fas fa-clock mr-1"></i>
+                            Válido hasta {{ descuento.fecha_fin|date:"d/m/Y" }}
+                        </p>
+                    </div>
+                </div>
+                <div class="text-center">
+                    <div class="bg-white text-purple-600 rounded-lg px-6 py-3">
+                        <span class="text-4xl font-bold">{{ descuento.valor|floatformat:0 }}%</span>
+                        <p class="text-sm font-medium">OFF</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    {% endfor %}
+{% endif %}
+
+<!-- Productos Destacados -->
+<div>
+    <h2 class="text-3xl font-bold mb-6 text-gray-800">Productos Destacados</h2>
+    
+    {% if productos_con_descuento %}
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        {% for item in productos_con_descuento %}
+        {% with producto=item.producto precio_final=item.precio_final descuento=item.descuento %}
+        <div class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-xl transition relative">
+            <!-- Badge de descuento personal -->
+            {% if descuento and descuento.usuario_especifico %}
+            <div class="absolute top-2 left-2 bg-purple-500 text-white text-xs font-bold px-3 py-1 rounded-full z-10 animate-pulse">
+                🎁 TU DESCUENTO
+            </div>
+            {% endif %}
+            
+            <!-- Imagen del producto -->
+            <div class="h-48 bg-gray-200 flex items-center justify-center relative">
+                {% if producto.imagen %}
+                    <img src="{{ producto.imagen.url }}" alt="{{ producto.nombre }}" class="w-full h-full object-cover">
+                {% else %}
+                    <i class="fas fa-image text-gray-400 text-6xl"></i>
+                {% endif %}
+            </div>
+            
+            <!-- Información del producto -->
+            <div class="p-4">
+                <h3 class="font-bold text-lg mb-2 text-gray-800 truncate">{{ producto.nombre }}</h3>
+                <p class="text-gray-600 text-sm mb-3">{{ producto.categoria.nombre }}</p>
+                
+                <!-- Precio -->
+                <div class="mb-4">
+                    {% if descuento %}
+                        {% if descuento.usuario_especifico %}
+                        <div class="bg-purple-50 border border-purple-200 rounded-lg p-2 mb-2">
+                            <p class="text-xs text-purple-600 font-medium text-center">
+                                <i class="fas fa-gift mr-1"></i>{{ descuento.nombre }}
+                            </p>
+                        </div>
+                        {% endif %}
+                        <div class="flex items-center space-x-2 flex-wrap">
+                            <span class="text-gray-400 line-through text-sm">${{ producto.precio|formato_precio }}</span>
+                            <span class="text-red-600 font-bold text-xl">${{ precio_final|formato_precio }}</span>
+                            <span class="bg-red-100 text-red-600 text-xs px-2 py-1 rounded font-bold">
+                                -{{ producto.precio|calcular_porcentaje_ahorro:precio_final }}%
+                            </span>
+                        </div>
+                    {% else %}
+                        <span class="text-blue-600 font-bold text-xl">${{ producto.precio|formato_precio }}</span>
+                    {% endif %}
+                </div>
+                
+                <!-- Botones -->
+                <div class="flex space-x-2">
+                    <a href="{% url 'tienda:detalle_producto' producto.id %}" class="flex-1 bg-gray-200 text-gray-800 py-2 rounded-lg hover:bg-gray-300 transition text-center">
+                        Ver
+                    </a>
+                    <a href="{% url 'tienda:agregar_al_carrito' producto.id %}" class="flex-1 bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition text-center">
+                        <i class="fas fa-cart-plus"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endwith %}
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-12 bg-white rounded-lg">
+        <i class="fas fa-box-open text-6xl text-gray-300 mb-4"></i>
+        <p class="text-gray-600 text-lg">No hay productos disponibles. Por favor, agrega productos desde el admin.</p>
+        {% if user.is_superuser %}
+        <a href="/admin/" class="inline-block mt-4 bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700">
+            Ir al Admin
+        </a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+
+<!-- Call to Action -->
+<div class="mt-16 bg-blue-50 rounded-lg p-8 text-center">
+    <h2 class="text-3xl font-bold mb-4 text-gray-800">¿Listo para comprar?</h2>
+    <p class="text-gray-600 mb-6">Explora nuestro catálogo completo y encuentra todo lo que necesitas</p>
+    <a href="{% url 'tienda:lista_productos' %}" class="bg-blue-600 text-white px-8 py-3 rounded-lg font-bold hover:bg-blue-700 transition inline-block">
+        Ver Todos los Productos
+    </a>
+</div>
+{% endblock %}

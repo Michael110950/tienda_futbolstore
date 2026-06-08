@@ -1,0 +1,178 @@
+{% extends 'tienda/base.html' %}
+
+{% block title %}Reporte de Ventas - Panel Financiero{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="flex justify-between items-center">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-900">
+                <i class="fas fa-dollar-sign text-green-600"></i>
+                Reporte de Ventas
+            </h1>
+            <p class="text-gray-600 mt-1">Análisis detallado de ventas y transacciones</p>
+        </div>
+        <div class="flex space-x-3">
+            <a href="{% url 'tienda:panel_financiero' %}" 
+               class="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-lg transition">
+                <i class="fas fa-arrow-left mr-2"></i> Volver
+            </a>
+            <a href="{% url 'tienda:financiero_exportar_ventas' %}?desde={{ fecha_desde }}&hasta={{ fecha_hasta }}" 
+               class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg transition">
+                <i class="fas fa-file-download mr-2"></i> Exportar CSV
+            </a>
+        </div>
+    </div>
+
+    <!-- Filtros -->
+    <div class="bg-white rounded-lg shadow-lg p-6">
+        <h2 class="text-lg font-bold text-gray-900 mb-4">
+            <i class="fas fa-filter text-blue-600 mr-2"></i>
+            Filtros
+        </h2>
+        <form method="GET" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Fecha Desde</label>
+                <input type="date" name="desde" value="{{ fecha_desde }}"
+                       class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Fecha Hasta</label>
+                <input type="date" name="hasta" value="{{ fecha_hasta }}"
+                       class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+            </div>
+            <div class="flex items-end">
+                <button type="submit" 
+                        class="w-full bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition">
+                    <i class="fas fa-search mr-2"></i> Filtrar
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Estadísticas del Período -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="bg-gradient-to-br from-green-500 to-green-600 rounded-lg shadow-lg p-6 text-white">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-green-100 text-sm">Total Ventas</p>
+                    <p class="text-3xl font-bold mt-2">${{ stats_periodo.total_ventas|floatformat:2 }}</p>
+                </div>
+                <div class="bg-green-400 bg-opacity-50 rounded-full p-3">
+                    <i class="fas fa-hand-holding-usd text-2xl"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg shadow-lg p-6 text-white">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-blue-100 text-sm">Total Pedidos</p>
+                    <p class="text-3xl font-bold mt-2">{{ stats_periodo.total_pedidos }}</p>
+                </div>
+                <div class="bg-blue-400 bg-opacity-50 rounded-full p-3">
+                    <i class="fas fa-shopping-cart text-2xl"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg shadow-lg p-6 text-white">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-purple-100 text-sm">Ticket Promedio</p>
+                    <p class="text-3xl font-bold mt-2">${{ stats_periodo.ticket_promedio|floatformat:2 }}</p>
+                </div>
+                <div class="bg-purple-400 bg-opacity-50 rounded-full p-3">
+                    <i class="fas fa-receipt text-2xl"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabla de Ventas -->
+    <div class="bg-white rounded-lg shadow-lg overflow-hidden">
+        <div class="px-6 py-4 bg-gray-50 border-b border-gray-200">
+            <h2 class="text-lg font-bold text-gray-900">
+                <i class="fas fa-list text-blue-600 mr-2"></i>
+                Detalle de Ventas
+            </h2>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            ID Orden
+                        </th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            Fecha
+                        </th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            Cliente
+                        </th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            Email
+                        </th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            Total
+                        </th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            Estado
+                        </th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                    {% for orden in ordenes %}
+                    <tr class="hover:bg-gray-50 transition">
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <span class="text-sm font-medium text-gray-900">#{{ orden.id }}</span>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <span class="text-sm text-gray-900">{{ orden.fecha_orden|date:"d/m/Y" }}</span>
+                            <br>
+                            <span class="text-xs text-gray-500">{{ orden.fecha_orden|date:"H:i" }}</span>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="flex items-center">
+                                <div class="flex-shrink-0 h-10 w-10 bg-blue-100 rounded-full flex items-center justify-center">
+                                    <i class="fas fa-user text-blue-600"></i>
+                                </div>
+                                <div class="ml-4">
+                                    <div class="text-sm font-medium text-gray-900">{{ orden.usuario.username }}</div>
+                                    <div class="text-sm text-gray-500">{{ orden.usuario.get_full_name }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <span class="text-sm text-gray-900">{{ orden.usuario.email }}</span>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <span class="text-sm font-bold text-green-600">${{ orden.total|floatformat:2 }}</span>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <span class="px-3 py-1 text-xs font-semibold rounded-full
+                                {% if orden.estado == 'confirmada' %}bg-blue-100 text-blue-800
+                                {% elif orden.estado == 'entregada' %}bg-green-100 text-green-800
+                                {% elif orden.estado == 'preparando_envio' %}bg-yellow-100 text-yellow-800
+                                {% else %}bg-gray-100 text-gray-800{% endif %}">
+                                {{ orden.get_estado_display }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="px-6 py-12 text-center">
+                            <div class="text-gray-500">
+                                <i class="fas fa-inbox text-5xl mb-4"></i>
+                                <p class="text-lg">No hay ventas en el período seleccionado</p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

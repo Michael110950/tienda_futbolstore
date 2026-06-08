@@ -1,0 +1,193 @@
+{% extends 'tienda/base.html' %}
+
+{% block title %}Panel de Vendedor - FútbolStore{% endblock %}
+
+{% block content %}
+<!-- Header -->
+<div class="mb-8">
+    <div class="flex items-center justify-between">
+        <div>
+            <h1 class="text-4xl font-bold text-gray-800 mb-2">
+                <i class="fas fa-store text-blue-600 mr-3"></i>Panel de Vendedor
+            </h1>
+            <p class="text-gray-600">Gestiona el catálogo de productos</p>
+        </div>
+        <a href="{% url 'tienda:vendedor_crear_producto' %}" 
+           class="bg-blue-600 text-white px-6 py-3 rounded-lg font-bold hover:bg-blue-700 transition">
+            <i class="fas fa-plus mr-2"></i>Nuevo Producto
+        </a>
+    </div>
+</div>
+
+<!-- Estadísticas -->
+<div class="grid grid-cols-1 md:grid-cols-5 gap-6 mb-8">
+    <div class="bg-white rounded-lg shadow-lg p-6 border-l-4 border-blue-500">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-gray-600 text-sm mb-1">Total Productos</p>
+                <p class="text-3xl font-bold text-gray-800">{{ stats.total_productos }}</p>
+            </div>
+            <i class="fas fa-box text-4xl text-blue-500"></i>
+        </div>
+    </div>
+    
+    <div class="bg-white rounded-lg shadow-lg p-6 border-l-4 border-green-500">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-gray-600 text-sm mb-1">Activos</p>
+                <p class="text-3xl font-bold text-green-600">{{ stats.productos_activos }}</p>
+            </div>
+            <i class="fas fa-check-circle text-4xl text-green-500"></i>
+        </div>
+    </div>
+    
+    <div class="bg-white rounded-lg shadow-lg p-6 border-l-4 border-purple-500">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-gray-600 text-sm mb-1">Destacados</p>
+                <p class="text-3xl font-bold text-purple-600">{{ stats.productos_destacados }}</p>
+            </div>
+            <i class="fas fa-star text-4xl text-purple-500"></i>
+        </div>
+    </div>
+    
+    <div class="bg-white rounded-lg shadow-lg p-6 border-l-4 border-red-500">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-gray-600 text-sm mb-1">Sin Stock</p>
+                <p class="text-3xl font-bold text-red-600">{{ stats.productos_sin_stock }}</p>
+            </div>
+            <i class="fas fa-exclamation-triangle text-4xl text-red-500"></i>
+        </div>
+    </div>
+    
+    <div class="bg-white rounded-lg shadow-lg p-6 border-l-4 border-orange-500">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-gray-600 text-sm mb-1">Categorías</p>
+                <p class="text-3xl font-bold text-orange-600">{{ stats.total_categorias }}</p>
+            </div>
+            <i class="fas fa-tags text-4xl text-orange-500"></i>
+        </div>
+    </div>
+</div>
+
+<!-- Menú de Acciones Rápidas -->
+<div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+    <a href="{% url 'tienda:vendedor_productos' %}" 
+       class="bg-gradient-to-br from-blue-500 to-blue-600 text-white rounded-lg p-6 hover:shadow-xl transition transform hover:-translate-y-1">
+        <i class="fas fa-box-open text-4xl mb-4"></i>
+        <h3 class="text-xl font-bold mb-2">Gestionar Productos</h3>
+        <p class="text-blue-100 text-sm">Ver, editar y crear productos</p>
+    </a>
+    
+    <a href="{% url 'tienda:vendedor_categorias' %}" 
+       class="bg-gradient-to-br from-purple-500 to-purple-600 text-white rounded-lg p-6 hover:shadow-xl transition transform hover:-translate-y-1">
+        <i class="fas fa-tags text-4xl mb-4"></i>
+        <h3 class="text-xl font-bold mb-2">Categorías</h3>
+        <p class="text-purple-100 text-sm">Organizar el catálogo</p>
+    </a>
+    
+    <a href="{% url 'tienda:vendedor_ver_pedidos' %}" 
+       class="bg-gradient-to-br from-green-500 to-green-600 text-white rounded-lg p-6 hover:shadow-xl transition transform hover:-translate-y-1">
+        <i class="fas fa-shopping-cart text-4xl mb-4"></i>
+        <h3 class="text-xl font-bold mb-2">Ver Pedidos</h3>
+        <p class="text-green-100 text-sm">Consultar órdenes</p>
+    </a>
+    
+    <a href="{% url 'tienda:vendedor_crear_producto' %}" 
+       class="bg-gradient-to-br from-orange-500 to-orange-600 text-white rounded-lg p-6 hover:shadow-xl transition transform hover:-translate-y-1">
+        <i class="fas fa-plus-circle text-4xl mb-4"></i>
+        <h3 class="text-xl font-bold mb-2">Nuevo Producto</h3>
+        <p class="text-orange-100 text-sm">Agregar al catálogo</p>
+    </a>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+    <!-- Productos Recientes -->
+    <div class="bg-white rounded-lg shadow-lg p-6">
+        <h2 class="text-2xl font-bold text-gray-800 mb-6">
+            <i class="fas fa-clock text-blue-600 mr-2"></i>Productos Recientes
+        </h2>
+        
+        {% if productos_recientes %}
+        <div class="space-y-4">
+            {% for producto in productos_recientes %}
+            <div class="flex items-center space-x-4 pb-4 border-b last:border-b-0">
+                <div class="w-16 h-16 bg-gray-100 rounded flex items-center justify-center flex-shrink-0">
+                    {% if producto.imagen %}
+                        <img src="{{ producto.imagen.url }}" alt="{{ producto.nombre }}" class="w-full h-full object-cover rounded">
+                    {% else %}
+                        <i class="fas fa-image text-gray-400"></i>
+                    {% endif %}
+                </div>
+                <div class="flex-1">
+                    <h4 class="font-bold text-gray-800">{{ producto.nombre }}</h4>
+                    <p class="text-sm text-gray-600">{{ producto.categoria.nombre }}</p>
+                    <div class="flex items-center space-x-2 mt-1">
+                        <span class="text-sm font-medium text-blue-600">${{ producto.precio }}</span>
+                        <span class="text-xs text-gray-500">Stock: {{ producto.stock }}</span>
+                    </div>
+                </div>
+                <div class="flex space-x-2">
+                    {% if producto.destacado %}
+                    <span class="bg-purple-100 text-purple-600 text-xs px-2 py-1 rounded">
+                        <i class="fas fa-star"></i>
+                    </span>
+                    {% endif %}
+                    {% if producto.en_oferta %}
+                    <span class="bg-red-100 text-red-600 text-xs px-2 py-1 rounded">
+                        <i class="fas fa-tag"></i>
+                    </span>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-gray-500 text-center py-8">No hay productos recientes</p>
+        {% endif %}
+    </div>
+    
+    <!-- Productos con Bajo Stock -->
+    <div class="bg-white rounded-lg shadow-lg p-6">
+        <h2 class="text-2xl font-bold text-gray-800 mb-6">
+            <i class="fas fa-exclamation-circle text-red-600 mr-2"></i>Alerta de Stock
+        </h2>
+        
+        {% if productos_bajo_stock %}
+        <div class="space-y-4">
+            {% for producto in productos_bajo_stock %}
+            <div class="flex items-center space-x-4 pb-4 border-b last:border-b-0">
+                <div class="w-16 h-16 bg-gray-100 rounded flex items-center justify-center flex-shrink-0">
+                    {% if producto.imagen %}
+                        <img src="{{ producto.imagen.url }}" alt="{{ producto.nombre }}" class="w-full h-full object-cover rounded">
+                    {% else %}
+                        <i class="fas fa-image text-gray-400"></i>
+                    {% endif %}
+                </div>
+                <div class="flex-1">
+                    <h4 class="font-bold text-gray-800">{{ producto.nombre }}</h4>
+                    <p class="text-sm text-gray-600">{{ producto.categoria.nombre }}</p>
+                </div>
+                <div class="text-right">
+                    <span class="bg-red-100 text-red-600 font-bold px-3 py-1 rounded">
+                        {{ producto.stock }} unidades
+                    </span>
+                    <a href="{% url 'tienda:vendedor_editar_producto' producto.id %}" 
+                       class="block text-xs text-blue-600 hover:text-blue-700 mt-1">
+                        Actualizar stock
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-gray-500 text-center py-8">
+            <i class="fas fa-check-circle text-green-500 text-3xl mb-2"></i><br>
+            Todos los productos tienen stock suficiente
+        </p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

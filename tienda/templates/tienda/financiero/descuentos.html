@@ -1,0 +1,239 @@
+{% extends 'tienda/base.html' %}
+
+{% block title %}Gestión de Descuentos - Panel Financiero{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="flex justify-between items-center">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-900">
+                <i class="fas fa-gift text-purple-600"></i>
+                Gestión de Descuentos
+            </h1>
+            <p class="text-gray-600 mt-1">Administra cupones, promociones y descuentos especiales</p>
+        </div>
+        <div class="flex space-x-3">
+            <a href="{% url 'tienda:panel_financiero' %}" 
+               class="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-lg transition">
+                <i class="fas fa-arrow-left mr-2"></i> Volver
+            </a>
+            <a href="{% url 'tienda:financiero_crear_descuento' %}" 
+               class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg transition">
+                <i class="fas fa-plus mr-2"></i> Nuevo Descuento
+            </a>
+        </div>
+    </div>
+
+    <!-- Descuentos Activos -->
+    <div class="bg-white rounded-lg shadow-lg overflow-hidden">
+        <div class="px-6 py-4 bg-gradient-to-r from-green-500 to-green-600 border-b">
+            <h2 class="text-lg font-bold text-white flex items-center">
+                <i class="fas fa-check-circle mr-2"></i>
+                Descuentos Activos ({{ descuentos_activos.count }})
+            </h2>
+        </div>
+        <div class="p-6">
+            {% if descuentos_activos %}
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {% for descuento in descuentos_activos %}
+                <div class="border-2 border-green-200 rounded-lg p-4 hover:shadow-lg transition bg-green-50">
+                    <div class="flex items-start justify-between mb-3">
+                        <div class="flex-1">
+                            <h3 class="font-bold text-gray-900 text-lg">{{ descuento.nombre }}</h3>
+                            <p class="text-sm text-gray-600 mt-1">{{ descuento.descripcion }}</p>
+                        </div>
+                        <span class="bg-green-500 text-white px-3 py-1 rounded-full text-sm font-semibold">
+                            Activo
+                        </span>
+                    </div>
+                    
+                    <div class="space-y-2 mb-4">
+                        <div class="flex items-center text-sm">
+                            <i class="fas fa-percentage text-purple-600 w-5"></i>
+                            <span class="text-gray-700">
+                                {% if descuento.tipo == 'porcentaje' %}
+                                    {{ descuento.valor }}% de descuento
+                                {% else %}
+                                    ${{ descuento.valor }} de descuento
+                                {% endif %}
+                            </span>
+                        </div>
+                        <div class="flex items-center text-sm">
+                            <i class="fas fa-calendar text-blue-600 w-5"></i>
+                            <span class="text-gray-700">
+                                {{ descuento.fecha_inicio|date:"d/m/Y" }} - {{ descuento.fecha_fin|date:"d/m/Y" }}
+                            </span>
+                        </div>
+                        {% if descuento.usuario_especifico %}
+                        <div class="flex items-center text-sm">
+                            <i class="fas fa-user text-orange-600 w-5"></i>
+                            <span class="text-gray-700">Usuario: {{ descuento.usuario_especifico.username }}</span>
+                        </div>
+                        {% endif %}
+                        {% if descuento.categorias.exists %}
+                        <div class="flex items-center text-sm">
+                            <i class="fas fa-tags text-pink-600 w-5"></i>
+                            <span class="text-gray-700">{{ descuento.categorias.count }} categoría(s)</span>
+                        </div>
+                        {% endif %}
+                        {% if descuento.productos.exists %}
+                        <div class="flex items-center text-sm">
+                            <i class="fas fa-box text-yellow-600 w-5"></i>
+                            <span class="text-gray-700">{{ descuento.productos.count }} producto(s)</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="flex space-x-2">
+                        <a href="{% url 'tienda:financiero_editar_descuento' descuento.id %}" 
+                           class="flex-1 bg-blue-600 hover:bg-blue-700 text-white text-center px-3 py-2 rounded-lg transition text-sm">
+                            <i class="fas fa-edit mr-1"></i> Editar
+                        </a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-center py-12 text-gray-500">
+                <i class="fas fa-gift text-5xl mb-4"></i>
+                <p class="text-lg">No hay descuentos activos</p>
+                <a href="{% url 'tienda:financiero_crear_descuento' %}" 
+                   class="inline-block mt-4 bg-purple-600 hover:bg-purple-700 text-white px-6 py-2 rounded-lg transition">
+                    <i class="fas fa-plus mr-2"></i> Crear Primer Descuento
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Descuentos Programados -->
+    <div class="bg-white rounded-lg shadow-lg overflow-hidden">
+        <div class="px-6 py-4 bg-gradient-to-r from-blue-500 to-blue-600 border-b">
+            <h2 class="text-lg font-bold text-white flex items-center">
+                <i class="fas fa-clock mr-2"></i>
+                Descuentos Programados ({{ descuentos_programados.count }})
+            </h2>
+        </div>
+        <div class="p-6">
+            {% if descuentos_programados %}
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {% for descuento in descuentos_programados %}
+                <div class="border-2 border-blue-200 rounded-lg p-4 hover:shadow-lg transition bg-blue-50">
+                    <div class="flex items-start justify-between mb-3">
+                        <div class="flex-1">
+                            <h3 class="font-bold text-gray-900 text-lg">{{ descuento.nombre }}</h3>
+                            <p class="text-sm text-gray-600 mt-1">{{ descuento.descripcion }}</p>
+                        </div>
+                        <span class="bg-blue-500 text-white px-3 py-1 rounded-full text-sm font-semibold">
+                            Programado
+                        </span>
+                    </div>
+                    
+                    <div class="space-y-2 mb-4">
+                        <div class="flex items-center text-sm">
+                            <i class="fas fa-percentage text-purple-600 w-5"></i>
+                            <span class="text-gray-700">
+                                {% if descuento.tipo == 'porcentaje' %}
+                                    {{ descuento.valor }}% de descuento
+                                {% else %}
+                                    ${{ descuento.valor }} de descuento
+                                {% endif %}
+                            </span>
+                        </div>
+                        <div class="flex items-center text-sm">
+                            <i class="fas fa-calendar text-blue-600 w-5"></i>
+                            <span class="text-gray-700">
+                                Inicia: {{ descuento.fecha_inicio|date:"d/m/Y H:i" }}
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="flex space-x-2">
+                        <a href="{% url 'tienda:financiero_editar_descuento' descuento.id %}" 
+                           class="flex-1 bg-blue-600 hover:bg-blue-700 text-white text-center px-3 py-2 rounded-lg transition text-sm">
+                            <i class="fas fa-edit mr-1"></i> Editar
+                        </a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-center py-12 text-gray-500">
+                <i class="fas fa-calendar-plus text-5xl mb-4"></i>
+                <p class="text-lg">No hay descuentos programados</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Descuentos Expirados -->
+    <div class="bg-white rounded-lg shadow-lg overflow-hidden">
+        <div class="px-6 py-4 bg-gradient-to-r from-gray-500 to-gray-600 border-b">
+            <h2 class="text-lg font-bold text-white flex items-center">
+                <i class="fas fa-history mr-2"></i>
+                Descuentos Expirados/Inactivos ({{ descuentos_expirados.count }})
+            </h2>
+        </div>
+        <div class="p-6">
+            {% if descuentos_expirados %}
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Nombre</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Tipo</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Valor</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Período</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Estado</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                        {% for descuento in descuentos_expirados %}
+                        <tr class="hover:bg-gray-50">
+                            <td class="px-6 py-4">
+                                <div class="text-sm font-medium text-gray-900">{{ descuento.nombre }}</div>
+                                <div class="text-sm text-gray-500">{{ descuento.descripcion|truncatewords:10 }}</div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span class="px-2 py-1 text-xs rounded-full bg-gray-100 text-gray-800">
+                                    {{ descuento.get_tipo_display }}
+                                </span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                                {% if descuento.tipo == 'porcentaje' %}
+                                    {{ descuento.valor }}%
+                                {% else %}
+                                    ${{ descuento.valor }}
+                                {% endif %}
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                                {{ descuento.fecha_inicio|date:"d/m/Y" }} - {{ descuento.fecha_fin|date:"d/m/Y" }}
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span class="px-2 py-1 text-xs rounded-full bg-red-100 text-red-800">
+                                    {% if not descuento.activo %}Inactivo{% else %}Expirado{% endif %}
+                                </span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm">
+                                <a href="{% url 'tienda:financiero_editar_descuento' descuento.id %}" 
+                                   class="text-blue-600 hover:text-blue-900">
+                                    <i class="fas fa-eye mr-1"></i> Ver
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-12 text-gray-500">
+                <i class="fas fa-check-circle text-5xl mb-4"></i>
+                <p class="text-lg">No hay descuentos expirados</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

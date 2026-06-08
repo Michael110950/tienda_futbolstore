@@ -1,0 +1,193 @@
+{% extends 'tienda/base.html' %}
+
+{% block title %}Gestionar Categorías - FútbolStore{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto">
+    <!-- Header -->
+    <div class="mb-8">
+        <div class="flex items-center justify-between">
+            <div>
+                <h1 class="text-4xl font-bold text-gray-800 mb-2">
+                    <i class="fas fa-tags text-purple-600 mr-3"></i>Gestionar Categorías
+                </h1>
+                <p class="text-gray-600">Organiza el catálogo de productos</p>
+            </div>
+            <a href="{% url 'tienda:panel_vendedor' %}" 
+               class="bg-gray-200 text-gray-800 px-4 py-2 rounded-lg hover:bg-gray-300 transition">
+                <i class="fas fa-arrow-left mr-2"></i>Volver al Panel
+            </a>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Formulario Crear -->
+        <div class="lg:col-span-1">
+            <div class="bg-white rounded-lg shadow-lg p-6 sticky top-4">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6">
+                    <i class="fas fa-plus-circle text-blue-600 mr-2"></i>Nueva Categoría
+                </h2>
+                
+                <form method="post" class="space-y-4">
+                    {% csrf_token %}
+                    <input type="hidden" name="crear" value="true">
+                    
+                    <div>
+                        <label class="block text-gray-700 font-medium mb-2">
+                            <i class="fas fa-tag mr-2"></i>Nombre *
+                        </label>
+                        <input type="text" name="nombre" required
+                               placeholder="Ej: Camisetas"
+                               class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-gray-700 font-medium mb-2">
+                            <i class="fas fa-align-left mr-2"></i>Descripción
+                        </label>
+                        <textarea name="descripcion" rows="3"
+                                  placeholder="Descripción de la categoría..."
+                                  class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                    </div>
+                    
+                    <button type="submit" 
+                            class="w-full bg-blue-600 text-white py-3 rounded-lg font-bold hover:bg-blue-700 transition">
+                        <i class="fas fa-plus mr-2"></i>Crear Categoría
+                    </button>
+                </form>
+
+                <!-- Información -->
+                <div class="mt-6 pt-6 border-t">
+                    <h3 class="font-bold text-gray-800 mb-3">
+                        <i class="fas fa-info-circle text-blue-600 mr-2"></i>Información
+                    </h3>
+                    <ul class="space-y-2 text-sm text-gray-600">
+                        <li class="flex items-start">
+                            <i class="fas fa-check text-green-500 mt-1 mr-2"></i>
+                            <span>Las categorías ayudan a organizar tus productos</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-check text-green-500 mt-1 mr-2"></i>
+                            <span>Los clientes pueden filtrar por categoría</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-exclamation-triangle text-yellow-500 mt-1 mr-2"></i>
+                            <span>No puedes eliminar categorías con productos</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lista de Categorías -->
+        <div class="lg:col-span-2">
+            <div class="bg-white rounded-lg shadow-lg p-6">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6">
+                    <i class="fas fa-list text-purple-600 mr-2"></i>Categorías Existentes
+                </h2>
+
+                {% if categorias %}
+                <div class="space-y-4">
+                    {% for categoria in categorias %}
+                    <div class="border rounded-lg p-6 hover:shadow-md transition">
+                        <div class="flex items-start justify-between mb-4">
+                            <div class="flex-1">
+                                <div class="flex items-center space-x-3 mb-2">
+                                    <h3 class="text-xl font-bold text-gray-800">{{ categoria.nombre }}</h3>
+                                    <span class="bg-purple-100 text-purple-800 text-xs px-3 py-1 rounded-full font-medium">
+                                        {{ categoria.productos.count }} producto{{ categoria.productos.count|pluralize }}
+                                    </span>
+                                </div>
+                                <p class="text-gray-600">
+                                    {{ categoria.descripcion|default:"Sin descripción" }}
+                                </p>
+                            </div>
+                            <button type="button" data-action="editar" data-categoria-id="{{ categoria.id }}"
+                                    class="bg-blue-100 text-blue-600 px-4 py-2 rounded-lg hover:bg-blue-200 transition ml-4">
+                                <i class="fas fa-edit mr-1"></i>Editar
+                            </button>
+                        </div>
+
+                        <!-- Formulario de Edición (oculto por defecto) -->
+                        <div id="form-editar-{{ categoria.id }}" class="hidden mt-4 pt-4 border-t">
+                            <form method="post" class="space-y-4">
+                                {% csrf_token %}
+                                <input type="hidden" name="editar" value="true">
+                                <input type="hidden" name="categoria_id" value="{{ categoria.id }}">
+                                
+                                <div>
+                                    <label class="block text-gray-700 font-medium mb-2">Nombre *</label>
+                                    <input type="text" name="nombre" value="{{ categoria.nombre }}" required
+                                           class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                </div>
+                                
+                                <div>
+                                    <label class="block text-gray-700 font-medium mb-2">Descripción</label>
+                                    <textarea name="descripcion" rows="2"
+                                              class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">{{ categoria.descripcion }}</textarea>
+                                </div>
+                                
+                                <div class="flex space-x-2">
+                                    <button type="submit" 
+                                            class="flex-1 bg-blue-600 text-white py-2 rounded-lg font-medium hover:bg-blue-700 transition">
+                                        <i class="fas fa-save mr-1"></i>Guardar
+                                    </button>
+                                    <button type="button" data-action="cancelar" data-categoria-id="{{ categoria.id }}"
+                                            class="flex-1 bg-gray-200 text-gray-800 py-2 rounded-lg font-medium hover:bg-gray-300 transition">
+                                        <i class="fas fa-times mr-1"></i>Cancelar
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <script>
+                            document.addEventListener('DOMContentLoaded', function() {
+                                document.querySelectorAll('[data-action="editar"]').forEach(function(btn) {
+                                    btn.addEventListener('click', function() {
+                                        const categoriaId = this.getAttribute('data-categoria-id');
+                                        document.getElementById('form-editar-' + categoriaId).classList.remove('hidden');
+                                    });
+                                });
+                                
+                                document.querySelectorAll('[data-action="cancelar"]').forEach(function(btn) {
+                                    btn.addEventListener('click', function() {
+                                        const categoriaId = this.getAttribute('data-categoria-id');
+                                        document.getElementById('form-editar-' + categoriaId).classList.add('hidden');
+                                    });
+                                });
+                            });
+                        </script>
+
+                        <!-- Productos de la Categoría -->
+                        {% if categoria.productos.all %}
+                        <div class="mt-4 pt-4 border-t">
+                            <h4 class="text-sm font-bold text-gray-700 mb-2">Productos en esta categoría:</h4>
+                            <div class="flex flex-wrap gap-2">
+                                {% for producto in categoria.productos.all|slice:":5" %}
+                                <span class="bg-gray-100 text-gray-700 text-xs px-3 py-1 rounded-full">
+                                    {{ producto.nombre|truncatewords:3 }}
+                                </span>
+                                {% endfor %}
+                                {% if categoria.productos.count > 5 %}
+                                <span class="text-xs text-gray-500">
+                                    +{{ categoria.productos.count|add:"-5" }} más
+                                </span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-12 text-gray-500">
+                    <i class="fas fa-folder-open text-6xl mb-4"></i>
+                    <p>No hay categorías creadas</p>
+                    <p class="text-sm">Crea tu primera categoría usando el formulario</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

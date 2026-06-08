@@ -1,0 +1,191 @@
+{% extends 'tienda/base.html' %}
+
+{% block title %}Gestionar Productos - FútbolStore{% endblock %}
+
+{% block content %}
+<!-- Header -->
+<div class="mb-8">
+    <div class="flex items-center justify-between">
+        <div>
+            <h1 class="text-4xl font-bold text-gray-800 mb-2">
+                <i class="fas fa-box-open text-blue-600 mr-3"></i>Gestionar Productos
+            </h1>
+            <p class="text-gray-600">Administra el catálogo completo</p>
+        </div>
+        <div class="flex space-x-3">
+            <a href="{% url 'tienda:panel_vendedor' %}" 
+               class="bg-gray-200 text-gray-800 px-4 py-2 rounded-lg hover:bg-gray-300 transition">
+                <i class="fas fa-arrow-left mr-2"></i>Volver al Panel
+            </a>
+            <a href="{% url 'tienda:vendedor_crear_producto' %}" 
+               class="bg-blue-600 text-white px-6 py-3 rounded-lg font-bold hover:bg-blue-700 transition">
+                <i class="fas fa-plus mr-2"></i>Nuevo Producto
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Filtros y Búsqueda -->
+<div class="bg-white rounded-lg shadow-md p-6 mb-8">
+    <form method="get" class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <!-- Búsqueda -->
+        <div>
+            <label class="block text-gray-700 font-medium mb-2">Buscar</label>
+            <input type="text" name="q" value="{{ busqueda|default:'' }}" 
+                   placeholder="Nombre del producto..."
+                   class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+        </div>
+        
+        <!-- Categoría -->
+        <div>
+            <label class="block text-gray-700 font-medium mb-2">Categoría</label>
+            <select name="categoria" 
+                    class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="">Todas</option>
+                {% for cat in categorias %}
+                <option value="{{ cat.id }}" {% if categoria_seleccionada == cat.id|stringformat:'s' %}selected{% endif %}>
+                    {{ cat.nombre }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <!-- Estado -->
+        <div>
+            <label class="block text-gray-700 font-medium mb-2">Estado</label>
+            <select name="estado" 
+                    class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="">Todos</option>
+                <option value="activos" {% if estado_seleccionado == 'activos' %}selected{% endif %}>Activos</option>
+                <option value="inactivos" {% if estado_seleccionado == 'inactivos' %}selected{% endif %}>Inactivos</option>
+                <option value="destacados" {% if estado_seleccionado == 'destacados' %}selected{% endif %}>Destacados</option>
+                <option value="ofertas" {% if estado_seleccionado == 'ofertas' %}selected{% endif %}>En Oferta</option>
+            </select>
+        </div>
+        
+        <!-- Botones -->
+        <div class="flex items-end space-x-2">
+            <button type="submit" class="flex-1 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition">
+                <i class="fas fa-search mr-2"></i>Filtrar
+            </button>
+            <a href="{% url 'tienda:vendedor_productos' %}" 
+               class="bg-gray-200 text-gray-800 px-4 py-2 rounded-lg hover:bg-gray-300 transition">
+                <i class="fas fa-times"></i>
+            </a>
+        </div>
+    </form>
+</div>
+
+<!-- Tabla de Productos -->
+<div class="bg-white rounded-lg shadow-lg overflow-hidden">
+    <div class="overflow-x-auto">
+        <table class="w-full">
+            <thead class="bg-gray-50 border-b">
+                <tr>
+                    <th class="px-6 py-4 text-left text-xs font-bold text-gray-600 uppercase">Producto</th>
+                    <th class="px-6 py-4 text-left text-xs font-bold text-gray-600 uppercase">Categoría</th>
+                    <th class="px-6 py-4 text-left text-xs font-bold text-gray-600 uppercase">Precio</th>
+                    <th class="px-6 py-4 text-left text-xs font-bold text-gray-600 uppercase">Stock</th>
+                    <th class="px-6 py-4 text-left text-xs font-bold text-gray-600 uppercase">Estado</th>
+                    <th class="px-6 py-4 text-left text-xs font-bold text-gray-600 uppercase">Marcas</th>
+                    <th class="px-6 py-4 text-center text-xs font-bold text-gray-600 uppercase">Acciones</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-200">
+                {% for producto in productos %}
+                <tr class="hover:bg-gray-50">
+                    <td class="px-6 py-4">
+                        <div class="flex items-center">
+                            <div class="w-12 h-12 bg-gray-100 rounded mr-3 flex-shrink-0">
+                                {% if producto.imagen %}
+                                    <img src="{{ producto.imagen.url }}" alt="{{ producto.nombre }}" class="w-full h-full object-cover rounded">
+                                {% else %}
+                                    <i class="fas fa-image text-gray-400 flex items-center justify-center h-full"></i>
+                                {% endif %}
+                            </div>
+                            <div>
+                                <div class="font-medium text-gray-800">{{ producto.nombre|truncatewords:5 }}</div>
+                                <div class="text-xs text-gray-500">ID: {{ producto.id }}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 text-gray-800">{{ producto.categoria.nombre }}</td>
+                    <td class="px-6 py-4">
+                        <span class="font-bold text-blue-600">${{ producto.precio }}</span>
+                    </td>
+                    <td class="px-6 py-4">
+                        {% if producto.stock == 0 %}
+                            <span class="bg-red-100 text-red-800 px-2 py-1 rounded text-xs font-medium">
+                                Agotado
+                            </span>
+                        {% elif producto.stock <= 10 %}
+                            <span class="bg-yellow-100 text-yellow-800 px-2 py-1 rounded text-xs font-medium">
+                                {{ producto.stock }} unidades
+                            </span>
+                        {% else %}
+                            <span class="text-gray-800">{{ producto.stock }} unidades</span>
+                        {% endif %}
+                    </td>
+                    <td class="px-6 py-4">
+                        {% if producto.activo %}
+                            <span class="bg-green-100 text-green-800 px-2 py-1 rounded text-xs font-medium">
+                                <i class="fas fa-check-circle mr-1"></i>Activo
+                            </span>
+                        {% else %}
+                            <span class="bg-gray-100 text-gray-800 px-2 py-1 rounded text-xs font-medium">
+                                <i class="fas fa-times-circle mr-1"></i>Inactivo
+                            </span>
+                        {% endif %}
+                    </td>
+                    <td class="px-6 py-4">
+                        <div class="flex space-x-1">
+                            {% if producto.destacado %}
+                                <span class="bg-purple-100 text-purple-600 px-2 py-1 rounded text-xs" title="Destacado">
+                                    <i class="fas fa-star"></i>
+                                </span>
+                            {% endif %}
+                            {% if producto.en_oferta %}
+                                <span class="bg-red-100 text-red-600 px-2 py-1 rounded text-xs" title="En Oferta">
+                                    <i class="fas fa-tag"></i>
+                                </span>
+                            {% endif %}
+                        </div>
+                    </td>
+                    <td class="px-6 py-4">
+                        <div class="flex justify-center space-x-2">
+                            <a href="{% url 'tienda:detalle_producto' producto.id %}" 
+                               target="_blank"
+                               class="bg-gray-100 text-gray-600 px-3 py-2 rounded hover:bg-gray-200 transition"
+                               title="Ver en tienda">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                            <a href="{% url 'tienda:vendedor_editar_producto' producto.id %}" 
+                               class="bg-blue-100 text-blue-600 px-3 py-2 rounded hover:bg-blue-200 transition"
+                               title="Editar">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <form method="post" action="{% url 'tienda:vendedor_eliminar_producto' producto.id %}" class="inline">
+                                {% csrf_token %}
+                                <button type="submit" 
+                                        onclick="return confirm('¿Desactivar este producto?')"
+                                        class="bg-red-100 text-red-600 px-3 py-2 rounded hover:bg-red-200 transition"
+                                        title="Desactivar">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="px-6 py-12 text-center text-gray-500">
+                        <i class="fas fa-box-open text-6xl mb-4"></i>
+                        <p>No se encontraron productos</p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

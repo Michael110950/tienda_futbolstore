@@ -1,0 +1,144 @@
+{% extends 'tienda/base.html' %}
+
+{% block title %}Registrar Usuario - FútbolStore{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto">
+    <!-- Breadcrumb -->
+    <nav class="mb-6 text-sm">
+        <ol class="flex items-center space-x-2 text-gray-600">
+            <li><a href="{% url 'tienda:home' %}" class="hover:text-blue-600">Inicio</a></li>
+            <li><i class="fas fa-chevron-right text-xs"></i></li>
+            <li><a href="{% url 'tienda:lista_usuarios' %}" class="hover:text-blue-600">Usuarios</a></li>
+            <li><i class="fas fa-chevron-right text-xs"></i></li>
+            <li class="text-gray-800 font-medium">Nuevo Usuario</li>
+        </ol>
+    </nav>
+
+    <div class="bg-white rounded-lg shadow-lg p-8">
+        <!-- Header -->
+        <div class="mb-8">
+            <h1 class="text-3xl font-bold text-gray-800 mb-2">
+                <i class="fas fa-user-plus text-blue-600 mr-2"></i>Registrar Nuevo Usuario
+            </h1>
+            <p class="text-gray-600">Crea un nuevo usuario y asigna su rol en el sistema</p>
+        </div>
+
+        <!-- Formulario -->
+        <form method="post" class="space-y-6">
+            {% csrf_token %}
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Username -->
+                <div class="md:col-span-2">
+                    <label for="{{ form.username.id_for_label }}" class="block text-gray-700 font-medium mb-2">
+                        <i class="fas fa-user mr-2"></i>Usuario *
+                    </label>
+                    {{ form.username }}
+                    {% if form.username.errors %}
+                        <p class="text-red-500 text-sm mt-1">{{ form.username.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <!-- Email -->
+                <div class="md:col-span-2">
+                    <label for="{{ form.email.id_for_label }}" class="block text-gray-700 font-medium mb-2">
+                        <i class="fas fa-envelope mr-2"></i>Email *
+                    </label>
+                    {{ form.email }}
+                    {% if form.email.errors %}
+                        <p class="text-red-500 text-sm mt-1">{{ form.email.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <!-- Rol -->
+                <div class="md:col-span-2">
+                    <label class="block text-gray-700 font-medium mb-2">
+                        <i class="fas fa-user-tag mr-2"></i>Rol del Usuario *
+                    </label>
+                    <select name="rol" required 
+                            class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="cliente">👤 Cliente</option>
+                        <option value="vendedor">👔 Vendedor (Admin de Productos)</option>
+                        <option value="bodeguero">📦 Bodeguero</option>
+                        <option value="admin_financiero">💰 Administrador Financiero</option>
+                    </select>
+                    <p class="text-gray-600 text-sm mt-2">
+                        <i class="fas fa-info-circle mr-1"></i>
+                        Selecciona el rol que tendrá el usuario en el sistema
+                    </p>
+                </div>
+
+                <!-- Teléfono -->
+                <div>
+                    <label for="{{ form.telefono.id_for_label }}" class="block text-gray-700 font-medium mb-2">
+                        <i class="fas fa-phone mr-2"></i>Teléfono
+                    </label>
+                    {{ form.telefono }}
+                    {% if form.telefono.errors %}
+                        <p class="text-red-500 text-sm mt-1">{{ form.telefono.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <!-- Dirección -->
+                <div class="md:col-span-2">
+                    <label for="{{ form.direccion.id_for_label }}" class="block text-gray-700 font-medium mb-2">
+                        <i class="fas fa-map-marker-alt mr-2"></i>Dirección
+                    </label>
+                    {{ form.direccion }}
+                    {% if form.direccion.errors %}
+                        <p class="text-red-500 text-sm mt-1">{{ form.direccion.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <!-- Password1 -->
+                <div>
+                    <label for="{{ form.password1.id_for_label }}" class="block text-gray-700 font-medium mb-2">
+                        <i class="fas fa-lock mr-2"></i>Contraseña *
+                    </label>
+                    {{ form.password1 }}
+                    {% if form.password1.errors %}
+                        <p class="text-red-500 text-sm mt-1">{{ form.password1.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <!-- Password2 -->
+                <div>
+                    <label for="{{ form.password2.id_for_label }}" class="block text-gray-700 font-medium mb-2">
+                        <i class="fas fa-lock mr-2"></i>Confirmar Contraseña *
+                    </label>
+                    {{ form.password2 }}
+                    {% if form.password2.errors %}
+                        <p class="text-red-500 text-sm mt-1">{{ form.password2.errors.0 }}</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Roles Information -->
+            <div class="bg-blue-50 border-l-4 border-blue-500 p-4 rounded">
+                <h3 class="font-bold text-blue-800 mb-2">
+                    <i class="fas fa-info-circle mr-2"></i>Permisos por Rol
+                </h3>
+                <ul class="space-y-1 text-sm text-blue-700">
+                    <li><strong>Cliente:</strong> Puede realizar compras y ver sus pedidos</li>
+                    <li><strong>Vendedor:</strong> Gestiona productos y categorías</li>
+                    <li><strong>Bodeguero:</strong> Gestiona despachos y stock</li>
+                    <li><strong>Admin Financiero:</strong> Ve reportes financieros y descuentos</li>
+                </ul>
+            </div>
+
+            <!-- Botones -->
+            <div class="flex space-x-4">
+                <button type="submit" 
+                        class="flex-1 bg-blue-600 text-white py-3 rounded-lg font-bold hover:bg-blue-700 transition">
+                    <i class="fas fa-save mr-2"></i>Crear Usuario
+                </button>
+                <a href="{% url 'tienda:lista_usuarios' %}" 
+                   class="flex-1 bg-gray-200 text-gray-800 py-3 rounded-lg font-bold hover:bg-gray-300 transition text-center">
+                    <i class="fas fa-times mr-2"></i>Cancelar
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}FútbolStore{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gray-50">
+    <!-- Navbar -->
+    <nav class="bg-gray-900 text-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo -->
+                <a href="{% url 'tienda:home' %}" class="flex items-center space-x-2">
+                    <i class="fas fa-futbol text-2xl"></i>
+                    <span class="text-xl font-bold">FútbolStore</span>
+                </a>
+
+                <!-- Navigation Links -->
+                <div class="hidden md:flex items-center space-x-6">
+                    <a href="{% url 'tienda:home' %}" class="hover:text-blue-400 transition">
+                        <i class="fas fa-home mr-1"></i> Inicio
+                    </a>
+                    <a href="{% url 'tienda:lista_productos' %}" class="hover:text-blue-400 transition">
+                        <i class="fas fa-shopping-bag mr-1"></i> Productos
+                    </a>
+                    
+                    {% if user.is_authenticated %}
+                        {% if user.is_superuser %}
+                        <a href="{% url 'tienda:lista_usuarios' %}" class="hover:text-yellow-400 transition">
+                            <i class="fas fa-users-cog mr-1"></i> Admin Panel
+                        </a>
+                        {% elif user.rol == 'vendedor' or user.rol == 'admin_general' %}
+                        <a href="{% url 'tienda:panel_vendedor' %}" class="hover:text-purple-400 transition">
+                            <i class="fas fa-store mr-1"></i> Panel Vendedor
+                        </a>
+                        {% elif user.rol == 'bodeguero' %}
+                        <a href="{% url 'tienda:panel_bodeguero' %}" class="hover:text-orange-400 transition">
+                            <i class="fas fa-warehouse mr-1"></i> Panel Bodeguero
+                        </a>
+                        {% elif user.rol == 'admin_financiero' %}
+                        <a href="{% url 'tienda:panel_financiero' %}" class="hover:text-green-400 transition">
+                            <i class="fas fa-chart-line mr-1"></i> Panel Financiero
+                        </a>
+                        {% endif %}
+                        <a href="{% url 'tienda:mis_pedidos' %}" class="hover:text-blue-400 transition">
+                            <i class="fas fa-box mr-1"></i> Mis Pedidos
+                        </a>
+                        <a href="{% url 'tienda:mis_descuentos' %}" class="hover:text-purple-400 transition relative">
+                            <i class="fas fa-gift mr-1"></i> Mis Descuentos
+                        </a>
+                        <span class="text-gray-400">Hola, {{ user.username }}</span>
+                        <a href="{% url 'tienda:logout' %}" class="hover:text-red-400 transition">
+                            <i class="fas fa-sign-out-alt mr-1"></i> Salir
+                        </a>
+                    {% else %}
+                        <a href="{% url 'tienda:login' %}" class="hover:text-blue-400 transition">
+                            <i class="fas fa-sign-in-alt mr-1"></i> Iniciar Sesión
+                        </a>
+                        <a href="{% url 'tienda:registro' %}" class="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded-lg transition">
+                            <i class="fas fa-user-plus mr-1"></i> Registrarse
+                        </a>
+                    {% endif %}
+                    
+                    <!-- Carrito -->
+                    <a href="{% url 'tienda:ver_carrito' %}" class="relative hover:text-blue-400 transition">
+                        <i class="fas fa-shopping-cart text-xl"></i>
+                        {% if carrito_items_count %}
+                        <span class="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
+                            {{ carrito_items_count }}
+                        </span>
+                        {% endif %}
+                    </a>
+                </div>
+
+                <!-- Mobile Menu Button -->
+                <button id="mobile-menu-btn" class="md:hidden">
+                    <i class="fas fa-bars text-2xl"></i>
+                </button>
+            </div>
+
+            <!-- Mobile Menu -->
+            <div id="mobile-menu" class="hidden md:hidden pb-4">
+                <a href="{% url 'tienda:home' %}" class="block py-2 hover:text-blue-400">
+                    <i class="fas fa-home mr-2"></i> Inicio
+                </a>
+                <a href="{% url 'tienda:lista_productos' %}" class="block py-2 hover:text-blue-400">
+                    <i class="fas fa-shopping-bag mr-2"></i> Productos
+                </a>
+                {% if user.is_authenticated %}
+                    {% if user.is_superuser %}
+                    <a href="{% url 'tienda:lista_usuarios' %}" class="block py-2 hover:text-yellow-400">
+                        <i class="fas fa-users-cog mr-2"></i> Admin Panel
+                    </a>
+                    {% endif %}
+                    <a href="{% url 'tienda:mis_pedidos' %}" class="block py-2 hover:text-blue-400">
+                        <i class="fas fa-box mr-2"></i> Mis Pedidos
+                    </a>
+                    <a href="{% url 'tienda:mis_descuentos' %}" class="block py-2 hover:text-purple-400">
+                        <i class="fas fa-gift mr-2"></i> Mis Descuentos
+                    </a>
+                    <a href="{% url 'tienda:logout' %}" class="block py-2 hover:text-red-400">
+                        <i class="fas fa-sign-out-alt mr-2"></i> Salir
+                    </a>
+                {% else %}
+                    <a href="{% url 'tienda:login' %}" class="block py-2 hover:text-blue-400">
+                        <i class="fas fa-sign-in-alt mr-2"></i> Iniciar Sesión
+                    </a>
+                    <a href="{% url 'tienda:registro' %}" class="block py-2 hover:text-blue-400">
+                        <i class="fas fa-user-plus mr-2"></i> Registrarse
+                    </a>
+                {% endif %}
+                <a href="{% url 'tienda:ver_carrito' %}" class="block py-2 hover:text-blue-400">
+                    <i class="fas fa-shopping-cart mr-2"></i> Carrito
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Messages -->
+    {% if messages %}
+    <div class="max-w-7xl mx-auto px-4 mt-4">
+        {% for message in messages %}
+        <div class="bg-{% if message.tags == 'error' %}red{% elif message.tags == 'success' %}green{% else %}blue{% endif %}-100 border border-{% if message.tags == 'error' %}red{% elif message.tags == 'success' %}green{% else %}blue{% endif %}-400 text-{% if message.tags == 'error' %}red{% elif message.tags == 'success' %}green{% else %}blue{% endif %}-700 px-4 py-3 rounded mb-4">
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Content -->
+    <main class="max-w-7xl mx-auto px-4 py-8">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white mt-16">
+        <div class="max-w-7xl mx-auto px-4 py-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div>
+                    <h3 class="text-xl font-bold mb-4">FútbolStore</h3>
+                    <p class="text-gray-400">Tu tienda de confianza para productos deportivos de fútbol.</p>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-4">Enlaces</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="{% url 'tienda:home' %}" class="hover:text-white">Inicio</a></li>
+                        <li><a href="{% url 'tienda:lista_productos' %}" class="hover:text-white">Productos</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-4">Contacto</h4>
+                    <p class="text-gray-400">Email: info@futbolstore.com</p>
+                    <p class="text-gray-400">Tel: (593) 999-999-999</p>
+                </div>
+            </div>
+            <div class="border-t border-gray-800 mt-8 pt-8 text-center text-gray-400">
+                <p>&copy; 2026 FútbolStore. Todos los derechos reservados.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Mobile menu toggle
+        document.getElementById('mobile-menu-btn').addEventListener('click', function() {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        });
+    </script>
+</body>
+</html>

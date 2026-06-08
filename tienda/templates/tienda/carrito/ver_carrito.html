@@ -1,0 +1,213 @@
+{% extends 'tienda/base.html' %}
+
+{% block title %}Carrito de Compras - FútbolStore{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <h1 class="text-4xl font-bold text-gray-800 mb-2">
+        <i class="fas fa-shopping-cart mr-3"></i>Mi Carrito
+    </h1>
+    <p class="text-gray-600">Revisa los productos antes de finalizar tu compra</p>
+</div>
+
+{% if items %}
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <!-- Lista de Productos -->
+    <div class="lg:col-span-2 space-y-4">
+        {% for item in items %}
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <div class="flex items-center space-x-6">
+                <!-- Imagen -->
+                <div class="w-32 h-32 bg-gray-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                    {% if item.producto.imagen %}
+                        <img src="{{ item.producto.imagen.url }}" alt="{{ item.producto.nombre }}" class="w-full h-full object-cover rounded-lg">
+                    {% else %}
+                        <i class="fas fa-image text-gray-300 text-4xl"></i>
+                    {% endif %}
+                </div>
+
+                <!-- Información del Producto -->
+                <div class="flex-1">
+                    <div class="flex justify-between items-start mb-2">
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-800 mb-1">{{ item.producto.nombre }}</h3>
+                            <p class="text-sm text-gray-600">{{ item.producto.categoria.nombre }}</p>
+                        </div>
+                        <a href="{% url 'tienda:eliminar_del_carrito' item.id %}" 
+                           class="text-red-500 hover:text-red-700" 
+                           onclick="return confirm('¿Eliminar este producto del carrito?')">
+                            <i class="fas fa-trash text-xl"></i>
+                        </a>
+                    </div>
+
+                    <!-- Precio y Cantidad -->
+                    <div class="flex items-center justify-between mt-4">
+                        <!-- Cantidad -->
+                        <form method="post" action="{% url 'tienda:actualizar_carrito' item.id %}" class="flex items-center space-x-2">
+                            {% csrf_token %}
+                            <label class="text-gray-700 font-medium">Cantidad:</label>
+                            <div class="flex items-center border rounded-lg">
+                                <button type="button" class="decrement-btn px-3 py-1 hover:bg-gray-100" data-id="{{ item.id }}" data-stock="{{ item.producto.stock }}">
+                                    <i class="fas fa-minus"></i>
+                                </button>
+                                <input type="number" name="cantidad" id="qty{{ item.id }}" value="{{ item.cantidad }}" 
+                                       min="1" max="{{ item.producto.stock }}"
+                                       class="w-16 text-center border-x py-1 focus:outline-none">
+                                <button type="button" class="increment-btn px-3 py-1 hover:bg-gray-100" data-id="{{ item.id }}" data-stock="{{ item.producto.stock }}">
+                                    <i class="fas fa-plus"></i>
+                                </button>
+                            </div>
+                            <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 text-sm">
+                                <i class="fas fa-sync-alt mr-1"></i>Actualizar
+                            </button>
+                        </form>
+
+
+
+                        <!-- Precio -->
+                        <div class="text-right">
+                            <div class="text-sm text-gray-600">Precio unitario</div>
+                            <div class="text-xl font-bold text-blue-600">${{ item.producto.precio }}</div>
+                            <div class="text-sm text-gray-800 font-medium mt-1">
+                                Subtotal: ${{ item.get_subtotal }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Stock disponible -->
+                    <div class="mt-2 text-sm text-gray-600">
+                        <i class="fas fa-box mr-1"></i>
+                        Stock disponible: {{ item.producto.stock }} unidades
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                // Decrement buttons
+                document.querySelectorAll('.decrement-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        let id = this.dataset.id;
+                        let input = document.getElementById('qty' + id);
+                        if (parseInt(input.value) > 1) {
+                            input.value = parseInt(input.value) - 1;
+                        }
+                    });
+                });
+
+                // Increment buttons
+                document.querySelectorAll('.increment-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        let id = this.dataset.id;
+                        let stock = parseInt(this.dataset.stock);
+                        let input = document.getElementById('qty' + id);
+                        if (parseInt(input.value) < stock) {
+                            input.value = parseInt(input.value) + 1;
+                        }
+                    });
+                });
+            });
+        </script>
+
+        <!-- Botón Continuar Comprando -->
+        <a href="{% url 'tienda:lista_productos' %}" 
+           class="block bg-gray-200 text-gray-800 text-center py-3 rounded-lg hover:bg-gray-300 transition font-medium">
+            <i class="fas fa-arrow-left mr-2"></i>Continuar Comprando
+        </a>
+    </div>
+
+    <!-- Resumen del Pedido -->
+    <div class="lg:col-span-1">
+        <div class="bg-white rounded-lg shadow-lg p-6 sticky top-4">
+            <h2 class="text-2xl font-bold text-gray-800 mb-6">Resumen del Pedido</h2>
+
+            <!-- Desglose -->
+            <div class="space-y-3 mb-6">
+                <div class="flex justify-between text-gray-700">
+                    <span>Subtotal ({{ items|length }} producto{{ items|length|pluralize }})</span>
+                    <span class="font-medium">${{ total }}</span>
+                </div>
+                <div class="flex justify-between text-gray-700">
+                    <span>Envío</span>
+                    <span class="font-medium text-green-600">Gratis</span>
+                </div>
+                <div class="flex justify-between text-gray-700">
+                    <span>IVA (15%)</span>
+                    <span class="font-medium">${{ total|floatformat:2|add:"0.15"|floatformat:2 }}</span>
+                </div>
+                <div class="border-t pt-3 mt-3">
+                    <div class="flex justify-between text-xl font-bold text-gray-800">
+                        <span>Total</span>
+                        <span class="text-blue-600">${{ total|floatformat:2|add:"0.15"|floatformat:2 }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botón Proceder al Pago -->
+            {% if user.is_authenticated %}
+                <a href="{% url 'tienda:checkout' %}" 
+                    class="block w-full bg-green-600 text-white py-4 rounded-lg font-bold text-lg hover:bg-green-700 transition text-center">
+                    <i class="fas fa-credit-card mr-2"></i>Proceder al Pago
+                </a>
+            {% else %}
+                <div class="bg-yellow-100 border border-yellow-400 text-yellow-700 p-3 rounded-lg mb-3 text-sm">
+                    <i class="fas fa-info-circle mr-2"></i>
+                    Debes iniciar sesión para continuar
+                </div>
+                <a href="{% url 'tienda:login' %}" 
+                   class="block w-full bg-blue-600 text-white py-4 rounded-lg font-bold text-lg hover:bg-blue-700 transition text-center mb-2">
+                    <i class="fas fa-sign-in-alt mr-2"></i>Iniciar Sesión
+                </a>
+                <a href="{% url 'tienda:registro' %}" 
+                   class="block w-full bg-gray-200 text-gray-800 py-3 rounded-lg font-medium hover:bg-gray-300 transition text-center">
+                    <i class="fas fa-user-plus mr-2"></i>Crear Cuenta
+                </a>
+            {% endif %}
+
+            <!-- Métodos de Pago -->
+            <div class="mt-6 pt-6 border-t">
+                <h3 class="font-bold text-gray-800 mb-3">Métodos de Pago</h3>
+                <div class="flex items-center justify-between text-gray-400">
+                    <i class="fab fa-cc-visa text-3xl"></i>
+                    <i class="fab fa-cc-mastercard text-3xl"></i>
+                    <i class="fab fa-cc-paypal text-3xl"></i>
+                    <i class="fas fa-credit-card text-3xl"></i>
+                </div>
+            </div>
+
+            <!-- Garantías -->
+            <div class="mt-6 pt-6 border-t space-y-3">
+                <div class="flex items-center text-sm text-gray-600">
+                    <i class="fas fa-shield-alt text-green-500 mr-2"></i>
+                    <span>Compra 100% segura</span>
+                </div>
+                <div class="flex items-center text-sm text-gray-600">
+                    <i class="fas fa-truck text-blue-500 mr-2"></i>
+                    <span>Envío gratis en compras +$50</span>
+                </div>
+                <div class="flex items-center text-sm text-gray-600">
+                    <i class="fas fa-undo text-purple-500 mr-2"></i>
+                    <span>Devoluciones hasta 30 días</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% else %}
+<!-- Carrito Vacío -->
+<div class="text-center py-16">
+    <div class="bg-white rounded-lg shadow-lg p-12 max-w-md mx-auto">
+        <i class="fas fa-shopping-cart text-gray-300 text-8xl mb-6"></i>
+        <h2 class="text-3xl font-bold text-gray-800 mb-4">Tu carrito está vacío</h2>
+        <p class="text-gray-600 mb-8">¡Agrega productos para comenzar a comprar!</p>
+        <a href="{% url 'tienda:lista_productos' %}" 
+           class="inline-block bg-blue-600 text-white px-8 py-3 rounded-lg font-bold hover:bg-blue-700 transition">
+            <i class="fas fa-shopping-bag mr-2"></i>Ver Productos
+        </a>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,196 @@
+{% extends 'tienda/base.html' %}
+
+{% block title %}Movimientos Financieros - Panel Financiero{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="flex justify-between items-center">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-900">
+                <i class="fas fa-exchange-alt text-blue-600"></i>
+                Movimientos Financieros
+            </h1>
+            <p class="text-gray-600 mt-1">Registro detallado de ingresos y egresos</p>
+        </div>
+        <a href="{% url 'tienda:panel_financiero' %}" 
+           class="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-lg transition">
+            <i class="fas fa-arrow-left mr-2"></i> Volver
+        </a>
+    </div>
+
+    <!-- Filtros -->
+    <div class="bg-white rounded-lg shadow-lg p-6">
+        <h2 class="text-lg font-bold text-gray-900 mb-4">
+            <i class="fas fa-filter text-blue-600 mr-2"></i>
+            Filtros
+        </h2>
+        <form method="GET" class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Tipo</label>
+                <select name="tipo" 
+                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                    <option value="">Todos</option>
+                    <option value="ingreso" {% if tipo_seleccionado == 'ingreso' %}selected{% endif %}>Ingresos</option>
+                    <option value="egreso" {% if tipo_seleccionado == 'egreso' %}selected{% endif %}>Egresos</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Fecha Desde</label>
+                <input type="date" name="desde" value="{{ fecha_desde }}"
+                       class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Fecha Hasta</label>
+                <input type="date" name="hasta" value="{{ fecha_hasta }}"
+                       class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+            </div>
+            <div class="flex items-end">
+                <button type="submit" 
+                        class="w-full bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition">
+                    <i class="fas fa-search mr-2"></i> Filtrar
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Resumen -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="bg-gradient-to-br from-green-500 to-green-600 rounded-lg shadow-lg p-6 text-white">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-green-100 text-sm">Total Ingresos</p>
+                    <p class="text-3xl font-bold mt-2">${{ ingresos|floatformat:2 }}</p>
+                </div>
+                <div class="bg-green-400 bg-opacity-50 rounded-full p-3">
+                    <i class="fas fa-arrow-up text-2xl"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-gradient-to-br from-red-500 to-red-600 rounded-lg shadow-lg p-6 text-white">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-red-100 text-sm">Total Egresos</p>
+                    <p class="text-3xl font-bold mt-2">${{ egresos|floatformat:2 }}</p>
+                </div>
+                <div class="bg-red-400 bg-opacity-50 rounded-full p-3">
+                    <i class="fas fa-arrow-down text-2xl"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg shadow-lg p-6 text-white">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-blue-100 text-sm">Balance</p>
+                    <p class="text-3xl font-bold mt-2">${{ balance|floatformat:2 }}</p>
+                </div>
+                <div class="bg-blue-400 bg-opacity-50 rounded-full p-3">
+                    <i class="fas fa-balance-scale text-2xl"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabla de Movimientos -->
+    <div class="bg-white rounded-lg shadow-lg overflow-hidden">
+        <div class="px-6 py-4 bg-gray-50 border-b border-gray-200">
+            <h2 class="text-lg font-bold text-gray-900">
+                <i class="fas fa-list text-blue-600 mr-2"></i>
+                Detalle de Movimientos
+            </h2>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Fecha</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Tipo</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Concepto</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Monto</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Referencia</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Registrado por</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                    {% for movimiento in movimientos %}
+                    <tr class="hover:bg-gray-50 transition">
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <span class="text-sm text-gray-900">{{ movimiento.fecha|date:"d/m/Y" }}</span>
+                            <br>
+                            <span class="text-xs text-gray-500">{{ movimiento.fecha|date:"H:i" }}</span>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <span class="px-3 py-1 text-xs font-semibold rounded-full
+                                {% if movimiento.tipo == 'ingreso' %}
+                                    bg-green-100 text-green-800
+                                {% else %}
+                                    bg-red-100 text-red-800
+                                {% endif %}">
+                                <i class="fas fa-arrow-{% if movimiento.tipo == 'ingreso' %}up{% else %}down{% endif %} mr-1"></i>
+                                {{ movimiento.get_tipo_display }}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4">
+                            <div class="text-sm font-medium text-gray-900">{{ movimiento.concepto }}</div>
+                            {% if movimiento.notas %}
+                            <div class="text-sm text-gray-500">{{ movimiento.notas|truncatewords:10 }}</div>
+                            {% endif %}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <span class="text-sm font-bold {% if movimiento.tipo == 'ingreso' %}text-green-600{% else %}text-red-600{% endif %}">
+                                {% if movimiento.tipo == 'ingreso' %}+{% else %}-{% endif %}${{ movimiento.monto|floatformat:2 }}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                            {% if movimiento.orden_pedido %}
+                                <a href="#" class="text-blue-600 hover:text-blue-900">
+                                    <i class="fas fa-shopping-cart mr-1"></i>
+                                    Pedido #{{ movimiento.orden_pedido.id }}
+                                </a>
+                            {% elif movimiento.orden_compra %}
+                                <a href="#" class="text-purple-600 hover:text-purple-900">
+                                    <i class="fas fa-shopping-bag mr-1"></i>
+                                    Compra #{{ movimiento.orden_compra.id }}
+                                </a>
+                            {% else %}
+                                <span class="text-gray-400">N/A</span>
+                            {% endif %}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="flex items-center">
+                                <div class="flex-shrink-0 h-8 w-8 bg-gray-200 rounded-full flex items-center justify-center">
+                                    <i class="fas fa-user text-gray-600 text-xs"></i>
+                                </div>
+                                <div class="ml-3">
+                                    <div class="text-sm font-medium text-gray-900">{{ movimiento.registrado_por.username }}</div>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="px-6 py-12 text-center">
+                            <div class="text-gray-500">
+                                <i class="fas fa-inbox text-5xl mb-4"></i>
+                                <p class="text-lg">No hay movimientos registrados</p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Nota informativa -->
+    <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+        <p class="text-sm text-blue-800">
+            <i class="fas fa-info-circle mr-2"></i>
+            <strong>Nota:</strong> Los movimientos se registran automáticamente cuando se confirman pedidos o se realizan compras. 
+            El panel muestra únicamente los movimientos ya registrados en el sistema.
+        </p>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,205 @@
+{% extends 'tienda/base.html' %}
+
+{% block title %}Panel de Bodeguero - FútbolStore{% endblock %}
+
+{% block content %}
+<!-- Header -->
+<div class="mb-8">
+    <div class="flex items-center justify-between">
+        <div>
+            <h1 class="text-4xl font-bold text-gray-800 mb-2">
+                <i class="fas fa-warehouse text-orange-600 mr-3"></i>Panel de Bodeguero
+            </h1>
+            <p class="text-gray-600">Control de inventario y logística</p>
+        </div>
+    </div>
+</div>
+
+<!-- Estadísticas -->
+<div class="grid grid-cols-1 md:grid-cols-5 gap-6 mb-8">
+    <div class="bg-white rounded-lg shadow-lg p-6 border-l-4 border-blue-500">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-gray-600 text-sm mb-1">Total Productos</p>
+                <p class="text-3xl font-bold text-gray-800">{{ stats.total_productos }}</p>
+            </div>
+            <i class="fas fa-boxes text-4xl text-blue-500"></i>
+        </div>
+    </div>
+    
+    <div class="bg-white rounded-lg shadow-lg p-6 border-l-4 border-red-500">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-gray-600 text-sm mb-1">Sin Stock</p>
+                <p class="text-3xl font-bold text-red-600">{{ stats.productos_sin_stock }}</p>
+            </div>
+            <i class="fas fa-exclamation-circle text-4xl text-red-500"></i>
+        </div>
+    </div>
+    
+    <div class="bg-white rounded-lg shadow-lg p-6 border-l-4 border-yellow-500">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-gray-600 text-sm mb-1">Stock Bajo</p>
+                <p class="text-3xl font-bold text-yellow-600">{{ stats.productos_bajo_stock }}</p>
+            </div>
+            <i class="fas fa-exclamation-triangle text-4xl text-yellow-500"></i>
+        </div>
+    </div>
+    
+    <div class="bg-white rounded-lg shadow-lg p-6 border-l-4 border-green-500">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-gray-600 text-sm mb-1">Pedidos Pendientes</p>
+                <p class="text-3xl font-bold text-green-600">{{ stats.pedidos_pendientes }}</p>
+            </div>
+            <i class="fas fa-shopping-cart text-4xl text-green-500"></i>
+        </div>
+    </div>
+    
+    <div class="bg-white rounded-lg shadow-lg p-6 border-l-4 border-purple-500">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-gray-600 text-sm mb-1">Despachos Activos</p>
+                <p class="text-3xl font-bold text-purple-600">{{ stats.despachos_pendientes }}</p>
+            </div>
+            <i class="fas fa-truck text-4xl text-purple-500"></i>
+        </div>
+    </div>
+</div>
+
+<!-- Menú de Acciones Rápidas -->
+<div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+    <a href="{% url 'tienda:bodeguero_inventario' %}" 
+       class="bg-gradient-to-br from-blue-500 to-blue-600 text-white rounded-lg p-6 hover:shadow-xl transition transform hover:-translate-y-1">
+        <i class="fas fa-boxes text-4xl mb-4"></i>
+        <h3 class="text-xl font-bold mb-2">Inventario</h3>
+        <p class="text-blue-100 text-sm">Gestionar stock de productos</p>
+    </a>
+    
+    <a href="{% url 'tienda:bodeguero_pedidos' %}" 
+       class="bg-gradient-to-br from-green-500 to-green-600 text-white rounded-lg p-6 hover:shadow-xl transition transform hover:-translate-y-1">
+        <i class="fas fa-shopping-cart text-4xl mb-4"></i>
+        <h3 class="text-xl font-bold mb-2">Pedidos</h3>
+        <p class="text-green-100 text-sm">Procesar órdenes pendientes</p>
+    </a>
+    
+    <a href="{% url 'tienda:bodeguero_despachos' %}" 
+       class="bg-gradient-to-br from-purple-500 to-purple-600 text-white rounded-lg p-6 hover:shadow-xl transition transform hover:-translate-y-1">
+        <i class="fas fa-truck text-4xl mb-4"></i>
+        <h3 class="text-xl font-bold mb-2">Despachos</h3>
+        <p class="text-purple-100 text-sm">Seguimiento de envíos</p>
+    </a>
+    
+    <a href="{% url 'tienda:bodeguero_inventario' %}?stock=agotado" 
+       class="bg-gradient-to-br from-red-500 to-red-600 text-white rounded-lg p-6 hover:shadow-xl transition transform hover:-translate-y-1">
+        <i class="fas fa-exclamation-circle text-4xl mb-4"></i>
+        <h3 class="text-xl font-bold mb-2">Productos Agotados</h3>
+        <p class="text-red-100 text-sm">Requieren reabastecimiento</p>
+    </a>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+    <!-- Productos Críticos -->
+    <div class="bg-white rounded-lg shadow-lg p-6">
+        <h2 class="text-2xl font-bold text-gray-800 mb-6 flex items-center justify-between">
+            <span>
+                <i class="fas fa-exclamation-triangle text-red-600 mr-2"></i>Productos Críticos
+            </span>
+            <a href="{% url 'tienda:bodeguero_inventario' %}?stock=bajo" 
+               class="text-sm text-blue-600 hover:text-blue-700">
+                Ver todos →
+            </a>
+        </h2>
+        
+        {% if productos_criticos %}
+        <div class="space-y-4">
+            {% for producto in productos_criticos %}
+            <div class="flex items-center space-x-4 pb-4 border-b last:border-b-0">
+                <div class="w-16 h-16 bg-gray-100 rounded flex items-center justify-center flex-shrink-0">
+                    {% if producto.imagen %}
+                        <img src="{{ producto.imagen.url }}" alt="{{ producto.nombre }}" class="w-full h-full object-cover rounded">
+                    {% else %}
+                        <i class="fas fa-image text-gray-400"></i>
+                    {% endif %}
+                </div>
+                <div class="flex-1">
+                    <h4 class="font-bold text-gray-800">{{ producto.nombre|truncatewords:5 }}</h4>
+                    <p class="text-sm text-gray-600">{{ producto.categoria.nombre }}</p>
+                </div>
+                <div class="text-right">
+                    {% if producto.stock == 0 %}
+                        <span class="bg-red-100 text-red-600 font-bold px-3 py-2 rounded block mb-2">
+                            AGOTADO
+                        </span>
+                    {% else %}
+                        <span class="bg-yellow-100 text-yellow-600 font-bold px-3 py-2 rounded block mb-2">
+                            {{ producto.stock }} unidades
+                        </span>
+                    {% endif %}
+                    <a href="{% url 'tienda:bodeguero_inventario' %}" 
+                       class="text-xs text-blue-600 hover:text-blue-700">
+                        Actualizar →
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-gray-500 text-center py-8">
+            <i class="fas fa-check-circle text-green-500 text-3xl mb-2"></i><br>
+            Todos los productos tienen stock adecuado
+        </p>
+        {% endif %}
+    </div>
+    
+    <!-- Pedidos Pendientes -->
+    <div class="bg-white rounded-lg shadow-lg p-6">
+        <h2 class="text-2xl font-bold text-gray-800 mb-6 flex items-center justify-between">
+            <span>
+                <i class="fas fa-clock text-green-600 mr-2"></i>Pedidos Recientes
+            </span>
+            <a href="{% url 'tienda:bodeguero_pedidos' %}" 
+               class="text-sm text-blue-600 hover:text-blue-700">
+                Ver todos →
+            </a>
+        </h2>
+        
+        {% if pedidos_recientes %}
+        <div class="space-y-4">
+            {% for pedido in pedidos_recientes %}
+            <div class="border rounded-lg p-4 hover:shadow-md transition">
+                <div class="flex items-center justify-between mb-3">
+                    <div>
+                        <span class="text-sm text-gray-600">Orden #{{ pedido.id }}</span>
+                        <h4 class="font-bold text-gray-800">{{ pedido.usuario.username }}</h4>
+                    </div>
+                    <span class="bg-green-100 text-green-800 px-3 py-1 rounded-full text-xs font-medium">
+                        {{ pedido.estado|title }}
+                    </span>
+                </div>
+                <div class="flex items-center justify-between text-sm">
+                    <span class="text-gray-600">
+                        <i class="fas fa-calendar mr-1"></i>
+                        {{ pedido.fecha_orden|date:"d/m/Y H:i" }}
+                    </span>
+                    <span class="font-bold text-blue-600">${{ pedido.total }}</span>
+                </div>
+                <div class="mt-3 pt-3 border-t">
+                    <a href="{% url 'tienda:bodeguero_detalle_pedido' pedido.id %}" 
+                       class="text-sm text-blue-600 hover:text-blue-700">
+                        <i class="fas fa-eye mr-1"></i>Ver detalles
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-gray-500 text-center py-8">
+            <i class="fas fa-inbox text-gray-300 text-3xl mb-2"></i><br>
+            No hay pedidos pendientes
+        </p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

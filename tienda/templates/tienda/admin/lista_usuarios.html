@@ -1,0 +1,176 @@
+{% extends 'tienda/base.html' %}
+
+{% block title %}Gestión de Usuarios - FútbolStore{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <div class="flex justify-between items-center">
+        <div>
+            <h1 class="text-4xl font-bold text-gray-800 mb-2">
+                <i class="fas fa-users-cog mr-3"></i>Gestión de Usuarios
+            </h1>
+            <p class="text-gray-600">Administra todos los usuarios del sistema</p>
+        </div>
+        <a href="{% url 'tienda:registrar_usuario' %}" 
+           class="bg-blue-600 text-white px-6 py-3 rounded-lg font-bold hover:bg-blue-700 transition">
+            <i class="fas fa-user-plus mr-2"></i>Nuevo Usuario
+        </a>
+    </div>
+</div>
+
+<!-- Estadísticas -->
+<div class="grid grid-cols-1 md:grid-cols-5 gap-4 mb-8">
+    <div class="bg-white rounded-lg shadow p-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-gray-600 text-sm">Total Usuarios</p>
+                <p class="text-3xl font-bold text-gray-800">{{ usuarios.count }}</p>
+            </div>
+            <i class="fas fa-users text-4xl text-blue-500"></i>
+        </div>
+    </div>
+    
+    <div class="bg-white rounded-lg shadow p-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-gray-600 text-sm">Clientes</p>
+                <p class="text-3xl font-bold text-green-600">{{ stats.clientes }}</p>
+            </div>
+            <i class="fas fa-user text-4xl text-green-500"></i>
+        </div>
+    </div>
+    
+    <div class="bg-white rounded-lg shadow p-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-gray-600 text-sm">Vendedores</p>
+                <p class="text-3xl font-bold text-purple-600">{{ stats.vendedores }}</p>
+            </div>
+            <i class="fas fa-user-tie text-4xl text-purple-500"></i>
+        </div>
+    </div>
+    
+    <div class="bg-white rounded-lg shadow p-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-gray-600 text-sm">Bodegueros</p>
+                <p class="text-3xl font-bold text-orange-600">{{ stats.bodegueros }}</p>
+            </div>
+            <i class="fas fa-warehouse text-4xl text-orange-500"></i>
+        </div>
+    </div>
+    
+    <div class="bg-white rounded-lg shadow p-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-gray-600 text-sm">Admins</p>
+                <p class="text-3xl font-bold text-red-600">{{ stats.admin_general }}</p>
+            </div>
+            <i class="fas fa-user-shield text-4xl text-red-500"></i>
+        </div>
+    </div>
+</div>
+
+<!-- Tabla de Usuarios -->
+<div class="bg-white rounded-lg shadow-lg overflow-hidden">
+    <div class="overflow-x-auto">
+        <table class="w-full">
+            <thead class="bg-gray-50 border-b">
+                <tr>
+                    <th class="px-6 py-4 text-left text-xs font-bold text-gray-600 uppercase">Usuario</th>
+                    <th class="px-6 py-4 text-left text-xs font-bold text-gray-600 uppercase">Email</th>
+                    <th class="px-6 py-4 text-left text-xs font-bold text-gray-600 uppercase">Rol</th>
+                    <th class="px-6 py-4 text-left text-xs font-bold text-gray-600 uppercase">Teléfono</th>
+                    <th class="px-6 py-4 text-left text-xs font-bold text-gray-600 uppercase">Estado</th>
+                    <th class="px-6 py-4 text-left text-xs font-bold text-gray-600 uppercase">Fecha Registro</th>
+                    <th class="px-6 py-4 text-center text-xs font-bold text-gray-600 uppercase">Acciones</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-200">
+                {% for usuario in usuarios %}
+                <tr class="hover:bg-gray-50">
+                    <td class="px-6 py-4">
+                        <div class="flex items-center">
+                            <div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center mr-3">
+                                <span class="text-blue-600 font-bold">
+                                    {{ usuario.username|first|upper }}
+                                </span>
+                            </div>
+                            <div>
+                                <div class="font-medium text-gray-800">{{ usuario.username }}</div>
+                                <div class="text-sm text-gray-600">{{ usuario.first_name }} {{ usuario.last_name }}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 text-gray-800">{{ usuario.email }}</td>
+                    <td class="px-6 py-4">
+                        {% if usuario.rol == 'cliente' %}
+                            <span class="inline-block bg-green-100 text-green-800 px-3 py-1 rounded-full text-xs font-medium">
+                                <i class="fas fa-user mr-1"></i>Cliente
+                            </span>
+                        {% elif usuario.rol == 'vendedor' %}
+                            <span class="inline-block bg-purple-100 text-purple-800 px-3 py-1 rounded-full text-xs font-medium">
+                                <i class="fas fa-user-tie mr-1"></i>Vendedor
+                            </span>
+                        {% elif usuario.rol == 'bodeguero' %}
+                            <span class="inline-block bg-orange-100 text-orange-800 px-3 py-1 rounded-full text-xs font-medium">
+                                <i class="fas fa-warehouse mr-1"></i>Bodeguero
+                            </span>
+                        {% elif usuario.rol == 'admin_financiero' %}
+                            <span class="inline-block bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-xs font-medium">
+                                <i class="fas fa-dollar-sign mr-1"></i>Admin Financiero
+                            </span>
+                        {% elif usuario.rol == 'admin_general' %}
+                            <span class="inline-block bg-red-100 text-red-800 px-3 py-1 rounded-full text-xs font-medium">
+                                <i class="fas fa-user-shield mr-1"></i>Admin General
+                            </span>
+                        {% endif %}
+                    </td>
+                    <td class="px-6 py-4 text-gray-800">
+                        {{ usuario.telefono|default:"N/A" }}
+                    </td>
+                    <td class="px-6 py-4">
+                        {% if usuario.is_active %}
+                            <span class="inline-block bg-green-100 text-green-800 px-3 py-1 rounded-full text-xs font-medium">
+                                <i class="fas fa-check-circle mr-1"></i>Activo
+                            </span>
+                        {% else %}
+                            <span class="inline-block bg-red-100 text-red-800 px-3 py-1 rounded-full text-xs font-medium">
+                                <i class="fas fa-times-circle mr-1"></i>Inactivo
+                            </span>
+                        {% endif %}
+                    </td>
+                    <td class="px-6 py-4 text-gray-800">
+                        {{ usuario.date_joined|date:"d/m/Y" }}
+                    </td>
+                    <td class="px-6 py-4">
+                        <div class="flex justify-center space-x-2">
+                            <a href="{% url 'tienda:editar_usuario' usuario.id %}" 
+                               class="bg-blue-100 text-blue-600 px-3 py-2 rounded hover:bg-blue-200 transition"
+                               title="Editar">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            {% if not usuario.is_superuser %}
+                            <a href="{% url 'tienda:eliminar_usuario' usuario.id %}" 
+                               class="bg-red-100 text-red-600 px-3 py-2 rounded hover:bg-red-200 transition"
+                               title="Desactivar"
+                               onclick="return confirm('¿Desactivar este usuario?')">
+                                <i class="fas fa-user-slash"></i>
+                            </a>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="px-6 py-12 text-center text-gray-500">
+                        <i class="fas fa-users text-6xl mb-4"></i>
+                        <p>No hay usuarios registrados</p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,222 @@
+{% extends 'tienda/base.html' %}
+
+{% block title %}Gestión de Pedidos - FútbolStore{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <div class="flex items-center justify-between">
+        <div>
+            <h1 class="text-4xl font-bold text-gray-800 mb-2">
+                <i class="fas fa-shopping-cart text-green-600 mr-3"></i>Gestión de Pedidos
+            </h1>
+            <p class="text-gray-600">Procesar y actualizar estado de pedidos</p>
+        </div>
+        <a href="{% url 'tienda:panel_bodeguero' %}" 
+           class="bg-gray-200 text-gray-800 px-4 py-2 rounded-lg hover:bg-gray-300 transition">
+            <i class="fas fa-arrow-left mr-2"></i>Volver al Panel
+        </a>
+    </div>
+</div>
+
+<!-- Filtros -->
+<div class="bg-white rounded-lg shadow-md p-6 mb-8">
+    <form method="get" class="flex items-end space-x-4">
+        <div class="flex-1">
+            <label class="block text-gray-700 font-medium mb-2">Estado del Pedido</label>
+            <select name="estado" 
+                    class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="">Pedidos Activos (Confirmada + Preparando)</option>
+                <option value="confirmada" {% if estado_seleccionado == 'confirmada' %}selected{% endif %}>Confirmada</option>
+                <option value="preparando_envio" {% if estado_seleccionado == 'preparando_envio' %}selected{% endif %}>Preparando Envío</option>
+                <option value="entregada" {% if estado_seleccionado == 'entregada' %}selected{% endif %}>Entregada</option>
+                <option value="cancelada" {% if estado_seleccionado == 'cancelada' %}selected{% endif %}>Cancelada</option>
+            </select>
+        </div>
+        <button type="submit" 
+                class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition">
+            <i class="fas fa-filter mr-2"></i>Filtrar
+        </button>
+        <a href="{% url 'tienda:bodeguero_pedidos' %}" 
+           class="bg-gray-200 text-gray-800 px-4 py-2 rounded-lg hover:bg-gray-300 transition">
+            <i class="fas fa-times"></i>
+        </a>
+    </form>
+</div>
+
+<!-- Información de Permisos -->
+<div class="bg-blue-50 border-l-4 border-blue-500 p-4 mb-8 rounded">
+    <div class="flex items-start">
+        <i class="fas fa-info-circle text-blue-600 text-xl mr-3 mt-1"></i>
+        <div>
+            <h3 class="font-bold text-blue-800 mb-1">Flujo de Estados</h3>
+            <p class="text-blue-700 text-sm">
+                <strong>Confirmada</strong> → 
+                <strong>Preparando Envío</strong> (Al iniciar preparación) → 
+                <strong>Entregada</strong> (Al completar entrega)
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- Lista de Pedidos -->
+{% if pedidos %}
+<div class="space-y-6">
+    {% for pedido in pedidos %}
+    <div class="bg-white rounded-lg shadow-md overflow-hidden border-l-4 
+                {% if pedido.estado == 'confirmada' %}border-green-500
+                {% elif pedido.estado == 'preparando_envio' %}border-blue-500
+                {% elif pedido.estado == 'entregada' %}border-purple-500
+                {% else %}border-red-500{% endif %}">
+        
+        <!-- Header del Pedido -->
+        <div class="bg-gray-50 px-6 py-4 border-b">
+            <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
+                <div>
+                    <div class="text-xs text-gray-600 mb-1">Orden</div>
+                    <div class="font-bold text-gray-800 text-lg">#{{ pedido.id }}</div>
+                </div>
+                <div>
+                    <div class="text-xs text-gray-600 mb-1">Cliente</div>
+                    <div class="font-medium text-gray-800">{{ pedido.usuario.username }}</div>
+                    <div class="text-xs text-gray-500">{{ pedido.usuario.email }}</div>
+                </div>
+                <div>
+                    <div class="text-xs text-gray-600 mb-1">Fecha</div>
+                    <div class="font-medium text-gray-800">{{ pedido.fecha_orden|date:"d/m/Y" }}</div>
+                    <div class="text-xs text-gray-500">{{ pedido.fecha_orden|date:"H:i" }}</div>
+                </div>
+                <div>
+                    <div class="text-xs text-gray-600 mb-1">Total</div>
+                    <div class="font-bold text-blue-600 text-xl">${{ pedido.total }}</div>
+                    <div class="text-xs text-gray-500">{{ pedido.items.count }} producto(s)</div>
+                </div>
+                <div>
+                    <div class="text-xs text-gray-600 mb-1">Estado Actual</div>
+                    {% if pedido.estado == 'confirmada' %}
+                        <span class="inline-block bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm font-medium">
+                            <i class="fas fa-check-circle mr-1"></i>Confirmada
+                        </span>
+                    {% elif pedido.estado == 'preparando_envio' %}
+                        <span class="inline-block bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm font-medium">
+                            <i class="fas fa-box mr-1"></i>Preparando Envío
+                        </span>
+                    {% elif pedido.estado == 'entregada' %}
+                        <span class="inline-block bg-purple-100 text-purple-800 px-3 py-1 rounded-full text-sm font-medium">
+                            <i class="fas fa-check-double mr-1"></i>Entregada
+                        </span>
+                    {% elif pedido.estado == 'cancelada' %}
+                        <span class="inline-block bg-red-100 text-red-800 px-3 py-1 rounded-full text-sm font-medium">
+                            <i class="fas fa-times-circle mr-1"></i>Cancelada
+                        </span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Contenido del Pedido -->
+        <div class="p-6">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Productos -->
+                <div class="lg:col-span-2">
+                    <h3 class="font-bold text-gray-800 mb-4 flex items-center">
+                        <i class="fas fa-shopping-bag text-blue-600 mr-2"></i>
+                        Productos a Preparar
+                    </h3>
+                    <div class="space-y-3">
+                        {% for item in pedido.items.all %}
+                        <div class="flex items-center space-x-4 p-3 bg-gray-50 rounded-lg">
+                            <div class="w-16 h-16 bg-white rounded flex items-center justify-center flex-shrink-0">
+                                {% if item.producto.imagen %}
+                                    <img src="{{ item.producto.imagen.url }}" alt="{{ item.producto.nombre }}" 
+                                         class="w-full h-full object-cover rounded">
+                                {% else %}
+                                    <i class="fas fa-image text-gray-300"></i>
+                                {% endif %}
+                            </div>
+                            <div class="flex-1">
+                                <div class="font-medium text-gray-800">{{ item.producto.nombre }}</div>
+                                <div class="text-sm text-gray-600">
+                                    <span class="font-bold text-blue-600">Cantidad: {{ item.cantidad }}</span>
+                                    {% if item.producto.stock < item.cantidad %}
+                                    <span class="ml-2 text-red-600">
+                                        <i class="fas fa-exclamation-triangle"></i> Stock insuficiente ({{ item.producto.stock }})
+                                    </span>
+                                    {% else %}
+                                    <span class="ml-2 text-green-600">
+                                        <i class="fas fa-check"></i> Stock OK
+                                    </span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-sm text-gray-600">${{ item.precio_unitario }} c/u</div>
+                                <div class="font-bold text-gray-800">${{ item.get_subtotal }}</div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Información de Envío y Acciones -->
+                <div class="space-y-4">
+                    <!-- Dirección de Envío -->
+                    <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+                        <h3 class="font-bold text-gray-800 mb-2 flex items-center">
+                            <i class="fas fa-map-marker-alt text-red-600 mr-2"></i>
+                            Dirección de Envío
+                        </h3>
+                        <p class="text-gray-700 text-sm">{{ pedido.direccion_envio }}</p>
+                    </div>
+
+                    {% if pedido.notas %}
+                    <div class="bg-purple-50 border border-purple-200 rounded-lg p-4">
+                        <h3 class="font-bold text-gray-800 mb-2 flex items-center">
+                            <i class="fas fa-sticky-note text-purple-600 mr-2"></i>
+                            Notas del Cliente
+                        </h3>
+                        <p class="text-gray-700 text-sm">{{ pedido.notas }}</p>
+                    </div>
+                    {% endif %}
+
+                    <!-- Botones de Acción -->
+                    <div class="space-y-2">
+                        <a href="{% url 'tienda:bodeguero_detalle_pedido' pedido.id %}" 
+                           class="block w-full bg-gray-200 text-gray-800 text-center py-2 rounded-lg hover:bg-gray-300 transition">
+                            <i class="fas fa-eye mr-2"></i>Ver Detalles Completos
+                        </a>
+
+                        {% if pedido.estado == 'confirmada' %}
+                        <form method="post" action="{% url 'tienda:bodeguero_cambiar_estado_pedido' pedido.id %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="estado" value="preparando_envio">
+                            <button type="submit" 
+                                    class="w-full bg-blue-600 text-white py-3 rounded-lg font-bold hover:bg-blue-700 transition">
+                                <i class="fas fa-box mr-2"></i>Iniciar Preparación
+                            </button>
+                        </form>
+                        {% elif pedido.estado == 'preparando_envio' %}
+                        <form method="post" action="{% url 'tienda:bodeguero_cambiar_estado_pedido' pedido.id %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="estado" value="entregada">
+                            <button type="submit" 
+                                    onclick="return confirm('¿Confirmar que el pedido fue entregado?')"
+                                    class="w-full bg-green-600 text-white py-3 rounded-lg font-bold hover:bg-green-700 transition">
+                                <i class="fas fa-check-double mr-2"></i>Marcar como Entregada
+                            </button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="bg-white rounded-lg shadow-lg p-12 text-center">
+    <i class="fas fa-inbox text-gray-300 text-6xl mb-4"></i>
+    <h3 class="text-xl font-bold text-gray-700 mb-2">No hay pedidos</h3>
+    <p class="text-gray-600">No se encontraron pedidos con los filtros aplicados</p>
+</div>
+{% endif %}
+{% endblock %}

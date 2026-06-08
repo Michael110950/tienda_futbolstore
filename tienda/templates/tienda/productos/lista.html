@@ -1,0 +1,190 @@
+{% extends 'tienda/base.html' %}
+{% load tienda_extras %}
+
+{% block title %}Productos - FútbolStore{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <h1 class="text-4xl font-bold text-gray-800 mb-2">Nuestros Productos</h1>
+    <p class="text-gray-600">Encuentra todo lo que necesitas para tu pasión por el fútbol</p>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+    <!-- Sidebar de Filtros -->
+    <div class="lg:col-span-1">
+        <div class="bg-white rounded-lg shadow-md p-6 sticky top-4">
+            <h2 class="text-xl font-bold mb-4 text-gray-800">
+                <i class="fas fa-filter mr-2"></i>Filtros
+            </h2>
+
+            <!-- Búsqueda -->
+            <form method="get" class="mb-6">
+                <label class="block text-gray-700 font-medium mb-2">Buscar</label>
+                <div class="flex">
+                    <input type="text" name="q" value="{{ query|default:'' }}" 
+                           placeholder="Buscar producto..." 
+                           class="flex-1 px-4 py-2 border rounded-l-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <button type="submit" class="bg-blue-600 text-white px-4 rounded-r-lg hover:bg-blue-700">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+            </form>
+
+            <!-- Categorías -->
+            <div>
+                <h3 class="font-bold mb-3 text-gray-800">Categorías</h3>
+                <ul class="space-y-2">
+                    <li>
+                        <a href="{% url 'tienda:lista_productos' %}" 
+                           class="block px-3 py-2 rounded hover:bg-gray-100 {% if not categoria_seleccionada %}bg-blue-50 text-blue-600{% endif %}">
+                            <i class="fas fa-th mr-2"></i>Todas
+                        </a>
+                    </li>
+                    {% for categoria in categorias %}
+                    <li>
+                        <a href="{% url 'tienda:lista_productos' %}?categoria={{ categoria.id }}" 
+                           class="block px-3 py-2 rounded hover:bg-gray-100 {% if categoria_seleccionada == categoria.id|stringformat:'s' %}bg-blue-50 text-blue-600{% endif %}">
+                            {% if 'Camiseta' in categoria.nombre %}
+                                <i class="fas fa-tshirt mr-2"></i>
+                            {% elif 'Zapato' in categoria.nombre or 'Calzado' in categoria.nombre %}
+                                <i class="fas fa-shoe-prints mr-2"></i>
+                            {% elif 'Balon' in categoria.nombre or 'Balón' in categoria.nombre %}
+                                <i class="fas fa-futbol mr-2"></i>
+                            {% else %}
+                                <i class="fas fa-tag mr-2"></i>
+                            {% endif %}
+                            {{ categoria.nombre }}
+                        </a>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <!-- Limpiar Filtros -->
+            {% if query or categoria_seleccionada %}
+            <div class="mt-6">
+                <a href="{% url 'tienda:lista_productos' %}" 
+                   class="block text-center bg-gray-200 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-300">
+                    <i class="fas fa-times mr-2"></i>Limpiar Filtros
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Productos -->
+    <div class="lg:col-span-3">
+        {% if productos_con_descuento %}
+        <div class="mb-4 text-gray-600">
+            Se encontraron {{ productos_con_descuento|length }} producto{{ productos_con_descuento|length|pluralize }}
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+            {% for item in productos_con_descuento %}
+            {% with producto=item.producto precio_final=item.precio_final descuento=item.descuento %}
+            <div class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-xl transition relative">
+                <!-- Badge de descuento personal -->
+                {% if descuento and descuento.usuario_especifico %}
+                <div class="absolute top-2 left-2 bg-purple-500 text-white text-xs font-bold px-3 py-1 rounded-full z-10 animate-pulse">
+                    🎁 TU DESCUENTO
+                </div>
+                {% endif %}
+
+                <!-- Imagen -->
+                <div class="h-64 bg-gray-200 flex items-center justify-center relative">
+                    {% if producto.imagen %}
+                        <img src="{{ producto.imagen.url }}" alt="{{ producto.nombre }}" class="w-full h-full object-cover">
+                    {% else %}
+                        <i class="fas fa-image text-gray-400 text-6xl"></i>
+                    {% endif %}
+                    
+                    <!-- Badge de stock bajo -->
+                    {% if producto.stock < 10 and producto.stock > 0 %}
+                    <div class="absolute top-2 right-2 bg-yellow-500 text-white text-xs px-2 py-1 rounded">
+                        ¡Últimas unidades!
+                    </div>
+                    {% elif producto.stock == 0 %}
+                    <div class="absolute top-2 right-2 bg-red-500 text-white text-xs px-2 py-1 rounded">
+                        Agotado
+                    </div>
+                    {% endif %}
+
+                    <!-- Badge de descuento -->
+                    {% if descuento %}
+                    <div class="absolute bottom-2 left-2 bg-red-500 text-white text-sm font-bold px-3 py-1 rounded shadow-lg">
+                        -{{ producto.precio|calcular_porcentaje_ahorro:precio_final }}%
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Info -->
+                <div class="p-4">
+                    <div class="text-xs text-gray-500 mb-1">{{ producto.categoria.nombre }}</div>
+                    <h3 class="font-bold text-lg mb-2 text-gray-800 h-14 overflow-hidden">
+                        {{ producto.nombre }}
+                    </h3>
+                    <p class="text-gray-600 text-sm mb-3 h-12 overflow-hidden">
+                        {{ producto.descripcion|truncatewords:15 }}
+                    </p>
+
+                    <!-- Stock -->
+                    <div class="text-sm text-gray-600 mb-3">
+                        <i class="fas fa-box mr-1"></i>Stock: {{ producto.stock }} unidades
+                    </div>
+
+                    <!-- Precio -->
+                    <div class="mb-4">
+                        {% if descuento %}
+                            {% if descuento.usuario_especifico %}
+                            <div class="bg-purple-50 border border-purple-200 rounded-lg p-2 mb-2">
+                                <p class="text-xs text-purple-600 font-medium text-center">
+                                    <i class="fas fa-gift mr-1"></i>{{ descuento.nombre }}
+                                </p>
+                            </div>
+                            {% endif %}
+                            <div class="flex items-center space-x-2 flex-wrap">
+                                <span class="text-gray-400 line-through text-sm">${{ producto.precio|formato_precio }}</span>
+                                <span class="text-red-600 font-bold text-2xl">${{ precio_final|formato_precio }}</span>
+                            </div>
+                        {% else %}
+                            <span class="text-blue-600 font-bold text-2xl">${{ producto.precio|formato_precio }}</span>
+                        {% endif %}
+                    </div>
+
+                    <!-- Botones -->
+                    <div class="flex space-x-2">
+                        <a href="{% url 'tienda:detalle_producto' producto.id %}" 
+                           class="flex-1 bg-gray-200 text-gray-800 py-2 rounded-lg hover:bg-gray-300 transition text-center font-medium">
+                            <i class="fas fa-eye mr-1"></i>Ver
+                        </a>
+                        {% if producto.stock > 0 %}
+                        <a href="{% url 'tienda:agregar_al_carrito' producto.id %}" 
+                           class="flex-1 bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition text-center font-medium">
+                            <i class="fas fa-cart-plus mr-1"></i>Agregar
+                        </a>
+                        {% else %}
+                        <button disabled class="flex-1 bg-gray-300 text-gray-500 py-2 rounded-lg cursor-not-allowed text-center font-medium">
+                            Agotado
+                        </button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endwith %}
+            {% endfor %}
+        </div>
+
+        {% else %}
+        <!-- Sin resultados -->
+        <div class="text-center py-12 bg-white rounded-lg">
+            <i class="fas fa-search text-6xl text-gray-300 mb-4"></i>
+            <h3 class="text-xl font-bold text-gray-700 mb-2">No se encontraron productos</h3>
+            <p class="text-gray-600 mb-4">Intenta con otros filtros o búsqueda</p>
+            <a href="{% url 'tienda:lista_productos' %}" class="text-blue-600 hover:text-blue-700 font-medium">
+                Ver todos los productos
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

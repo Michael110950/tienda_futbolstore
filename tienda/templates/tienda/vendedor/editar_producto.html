@@ -1,0 +1,185 @@
+{% extends 'tienda/base.html' %}
+
+{% block title %}Editar Producto - FútbolStore{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <!-- Breadcrumb -->
+    <nav class="mb-6 text-sm">
+        <ol class="flex items-center space-x-2 text-gray-600">
+            <li><a href="{% url 'tienda:panel_vendedor' %}" class="hover:text-blue-600">Panel Vendedor</a></li>
+            <li><i class="fas fa-chevron-right text-xs"></i></li>
+            <li><a href="{% url 'tienda:vendedor_productos' %}" class="hover:text-blue-600">Productos</a></li>
+            <li><i class="fas fa-chevron-right text-xs"></i></li>
+            <li class="text-gray-800 font-medium">Editar - {{ producto.nombre|truncatewords:3 }}</li>
+        </ol>
+    </nav>
+
+    <div class="bg-white rounded-lg shadow-lg p-8">
+        <!-- Header -->
+        <div class="mb-8 flex items-center justify-between">
+            <div>
+                <h1 class="text-3xl font-bold text-gray-800 mb-2">
+                    <i class="fas fa-edit text-blue-600 mr-2"></i>Editar Producto
+                </h1>
+                <p class="text-gray-600">Modifica la información del producto</p>
+            </div>
+            <a href="{% url 'tienda:detalle_producto' producto.id %}" 
+               target="_blank"
+               class="bg-gray-100 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-200 transition">
+                <i class="fas fa-external-link-alt mr-2"></i>Ver en tienda
+            </a>
+        </div>
+
+        <!-- Formulario -->
+        <form method="post" enctype="multipart/form-data" class="space-y-6">
+            {% csrf_token %}
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Nombre -->
+                <div class="md:col-span-2">
+                    <label class="block text-gray-700 font-medium mb-2">
+                        <i class="fas fa-tag mr-2"></i>Nombre del Producto *
+                    </label>
+                    <input type="text" name="nombre" value="{{ producto.nombre }}" required
+                           class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+
+                <!-- Categoría -->
+                <div>
+                    <label class="block text-gray-700 font-medium mb-2">
+                        <i class="fas fa-folder mr-2"></i>Categoría *
+                    </label>
+                    <select name="categoria" required
+                            class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        {% for categoria in categorias %}
+                        <option value="{{ categoria.id }}" {% if categoria.id == producto.categoria.id %}selected{% endif %}>
+                            {{ categoria.nombre }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Precio -->
+                <div>
+                    <label class="block text-gray-700 font-medium mb-2">
+                        <i class="fas fa-dollar-sign mr-2"></i>Precio *
+                    </label>
+                    <input type="number" name="precio" value="{{ producto.precio }}" step="0.01" min="0" required
+                           class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+
+                <!-- Stock -->
+                <div>
+                    <label class="block text-gray-700 font-medium mb-2">
+                        <i class="fas fa-box mr-2"></i>Stock Actual *
+                    </label>
+                    <input type="number" name="stock" value="{{ producto.stock }}" min="0" required
+                           class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    {% if producto.stock <= 10 %}
+                    <p class="text-red-600 text-sm mt-1">
+                        <i class="fas fa-exclamation-triangle mr-1"></i>
+                        Stock bajo: considera reabastecer
+                    </p>
+                    {% endif %}
+                </div>
+
+                <!-- Imagen Actual -->
+                <div class="md:col-span-2">
+                    <label class="block text-gray-700 font-medium mb-2">
+                        <i class="fas fa-image mr-2"></i>Imagen Actual
+                    </label>
+                    {% if producto.imagen %}
+                    <div class="mb-4">
+                        <img src="{{ producto.imagen.url }}" alt="{{ producto.nombre }}" 
+                             class="w-48 h-48 object-cover rounded-lg border">
+                    </div>
+                    {% else %}
+                    <p class="text-gray-500 mb-4">No hay imagen</p>
+                    {% endif %}
+                    
+                    <label class="block text-gray-700 font-medium mb-2">Cambiar Imagen</label>
+                    <input type="file" name="imagen" accept="image/*"
+                           class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <p class="text-gray-600 text-sm mt-1">
+                        <i class="fas fa-info-circle mr-1"></i>
+                        Deja vacío para mantener la imagen actual
+                    </p>
+                </div>
+
+                <!-- Descripción -->
+                <div class="md:col-span-2">
+                    <label class="block text-gray-700 font-medium mb-2">
+                        <i class="fas fa-align-left mr-2"></i>Descripción *
+                    </label>
+                    <textarea name="descripcion" rows="5" required
+                              class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">{{ producto.descripcion }}</textarea>
+                </div>
+            </div>
+
+            <!-- Opciones -->
+            <div class="bg-gray-50 rounded-lg p-6">
+                <h3 class="font-bold text-gray-800 mb-4">Opciones del Producto</h3>
+                <div class="space-y-3">
+                    <label class="flex items-center cursor-pointer">
+                        <input type="checkbox" name="activo" {% if producto.activo %}checked{% endif %}
+                               class="w-5 h-5 text-blue-600 rounded focus:ring-2 focus:ring-blue-500">
+                        <span class="ml-3 text-gray-700">
+                            <i class="fas fa-check-circle text-green-500 mr-2"></i>
+                            <strong>Producto Activo</strong> - Visible en la tienda
+                        </span>
+                    </label>
+
+                    <label class="flex items-center cursor-pointer">
+                        <input type="checkbox" name="destacado" {% if producto.destacado %}checked{% endif %}
+                               class="w-5 h-5 text-purple-600 rounded focus:ring-2 focus:ring-purple-500">
+                        <span class="ml-3 text-gray-700">
+                            <i class="fas fa-star text-purple-500 mr-2"></i>
+                            <strong>Producto Destacado</strong> - Aparecerá en la página principal
+                        </span>
+                    </label>
+
+                    <label class="flex items-center cursor-pointer">
+                        <input type="checkbox" name="en_oferta" {% if producto.en_oferta %}checked{% endif %}
+                               class="w-5 h-5 text-red-600 rounded focus:ring-2 focus:ring-red-500">
+                        <span class="ml-3 text-gray-700">
+                            <i class="fas fa-tag text-red-500 mr-2"></i>
+                            <strong>En Oferta</strong> - Marcar como producto en promoción
+                        </span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Información adicional -->
+            <div class="bg-blue-50 rounded-lg p-4">
+                <div class="grid grid-cols-2 md:grid-cols-3 gap-4 text-sm">
+                    <div>
+                        <span class="text-gray-600">ID del Producto:</span>
+                        <p class="font-bold text-gray-800">{{ producto.id }}</p>
+                    </div>
+                    <div>
+                        <span class="text-gray-600">Fecha de Creación:</span>
+                        <p class="font-bold text-gray-800">{{ producto.fecha_creacion|date:"d/m/Y" }}</p>
+                    </div>
+                    <div>
+                        <span class="text-gray-600">Última Actualización:</span>
+                        <p class="font-bold text-gray-800">Ahora</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botones -->
+            <div class="flex space-x-4 pt-6 border-t">
+                <button type="submit" 
+                        class="flex-1 bg-blue-600 text-white py-3 rounded-lg font-bold hover:bg-blue-700 transition">
+                    <i class="fas fa-save mr-2"></i>Guardar Cambios
+                </button>
+                <a href="{% url 'tienda:vendedor_productos' %}" 
+                   class="flex-1 bg-gray-200 text-gray-800 py-3 rounded-lg font-bold hover:bg-gray-300 transition text-center">
+                    <i class="fas fa-times mr-2"></i>Cancelar
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

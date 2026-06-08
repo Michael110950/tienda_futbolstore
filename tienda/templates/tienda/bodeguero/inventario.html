@@ -1,0 +1,228 @@
+{% extends 'tienda/base.html' %}
+
+{% block title %}Inventario - FútbolStore{% endblock %}
+
+{% block content %}
+<!-- Header -->
+<div class="mb-8">
+    <div class="flex items-center justify-between">
+        <div>
+            <h1 class="text-4xl font-bold text-gray-800 mb-2">
+                <i class="fas fa-boxes text-orange-600 mr-3"></i>Inventario
+            </h1>
+            <p class="text-gray-600">Control de stock de productos</p>
+        </div>
+        <a href="{% url 'tienda:panel_bodeguero' %}" 
+           class="bg-gray-200 text-gray-800 px-4 py-2 rounded-lg hover:bg-gray-300 transition">
+            <i class="fas fa-arrow-left mr-2"></i>Volver al Panel
+        </a>
+    </div>
+</div>
+
+<!-- Filtros -->
+<div class="bg-white rounded-lg shadow-md p-6 mb-8">
+    <form method="get" class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <!-- Búsqueda -->
+        <div>
+            <label class="block text-gray-700 font-medium mb-2">Buscar</label>
+            <input type="text" name="q" value="{{ busqueda|default:'' }}" 
+                   placeholder="Nombre o ID..."
+                   class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+        </div>
+        
+        <!-- Categoría -->
+        <div>
+            <label class="block text-gray-700 font-medium mb-2">Categoría</label>
+            <select name="categoria" 
+                    class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="">Todas</option>
+                {% for cat in categorias %}
+                <option value="{{ cat.id }}" {% if categoria_seleccionada == cat.id|stringformat:'s' %}selected{% endif %}>
+                    {{ cat.nombre }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <!-- Estado de Stock -->
+        <div>
+            <label class="block text-gray-700 font-medium mb-2">Estado de Stock</label>
+            <select name="stock" 
+                    class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="">Todos</option>
+                <option value="agotado" {% if estado_stock_seleccionado == 'agotado' %}selected{% endif %}>Agotado (0)</option>
+                <option value="bajo" {% if estado_stock_seleccionado == 'bajo' %}selected{% endif %}>Bajo (≤10)</option>
+                <option value="disponible" {% if estado_stock_seleccionado == 'disponible' %}selected{% endif %}>Disponible (>10)</option>
+            </select>
+        </div>
+        
+        <!-- Botones -->
+        <div class="flex items-end space-x-2">
+            <button type="submit" class="flex-1 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition">
+                <i class="fas fa-filter mr-2"></i>Filtrar
+            </button>
+            <a href="{% url 'tienda:bodeguero_inventario' %}" 
+               class="bg-gray-200 text-gray-800 px-4 py-2 rounded-lg hover:bg-gray-300 transition">
+                <i class="fas fa-times"></i>
+            </a>
+        </div>
+    </form>
+</div>
+
+<!-- Tabla de Inventario -->
+<div class="bg-white rounded-lg shadow-lg overflow-hidden">
+    <div class="overflow-x-auto">
+        <table class="w-full">
+            <thead class="bg-gray-50 border-b">
+                <tr>
+                    <th class="px-6 py-4 text-left text-xs font-bold text-gray-600 uppercase">ID</th>
+                    <th class="px-6 py-4 text-left text-xs font-bold text-gray-600 uppercase">Producto</th>
+                    <th class="px-6 py-4 text-left text-xs font-bold text-gray-600 uppercase">Categoría</th>
+                    <th class="px-6 py-4 text-center text-xs font-bold text-gray-600 uppercase">Stock Actual</th>
+                    <th class="px-6 py-4 text-center text-xs font-bold text-gray-600 uppercase">Estado</th>
+                    <th class="px-6 py-4 text-center text-xs font-bold text-gray-600 uppercase">Acciones</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-200">
+                {% for producto in productos %}
+                <tr class="hover:bg-gray-50">
+                    <td class="px-6 py-4">
+                        <span class="font-mono text-gray-600">#{{ producto.id }}</span>
+                    </td>
+                    <td class="px-6 py-4">
+                        <div class="flex items-center">
+                            <div class="w-12 h-12 bg-gray-100 rounded mr-3 flex-shrink-0">
+                                {% if producto.imagen %}
+                                    <img src="{{ producto.imagen.url }}" alt="{{ producto.nombre }}" class="w-full h-full object-cover rounded">
+                                {% else %}
+                                    <i class="fas fa-image text-gray-400 flex items-center justify-center h-full"></i>
+                                {% endif %}
+                            </div>
+                            <div>
+                                <div class="font-medium text-gray-800">{{ producto.nombre|truncatewords:5 }}</div>
+                                <div class="text-xs text-gray-500">${{ producto.precio }}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 text-gray-800">{{ producto.categoria.nombre }}</td>
+                    <td class="px-6 py-4 text-center">
+                        <span class="text-2xl font-bold 
+                            {% if producto.stock == 0 %}text-red-600
+                            {% elif producto.stock <= 10 %}text-yellow-600
+                            {% else %}text-green-600{% endif %}">
+                            {{ producto.stock }}
+                        </span>
+                        <div class="text-xs text-gray-500">unidades</div>
+                    </td>
+                    <td class="px-6 py-4 text-center">
+                        {% if producto.stock == 0 %}
+                            <span class="bg-red-100 text-red-800 px-3 py-1 rounded-full text-xs font-medium">
+                                <i class="fas fa-times-circle mr-1"></i>Agotado
+                            </span>
+                        {% elif producto.stock <= 10 %}
+                            <span class="bg-yellow-100 text-yellow-800 px-3 py-1 rounded-full text-xs font-medium">
+                                <i class="fas fa-exclamation-triangle mr-1"></i>Bajo
+                            </span>
+                        {% else %}
+                            <span class="bg-green-100 text-green-800 px-3 py-1 rounded-full text-xs font-medium">
+                                <i class="fas fa-check-circle mr-1"></i>Disponible
+                            </span>
+                        {% endif %}
+                    </td>
+                    <td class="px-6 py-4">
+                        <div class="flex justify-center">
+                            <button type="button" data-action="abrir-modal" data-producto-id="{{ producto.id }}" 
+                                    class="bg-blue-100 text-blue-600 px-4 py-2 rounded hover:bg-blue-200 transition">
+                                <i class="fas fa-edit mr-1"></i>Actualizar Stock
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <!-- Modal de actualización de stock -->
+                <tr id="modal-stock-{{ producto.id }}" class="hidden bg-blue-50">
+                    <td colspan="6" class="px-6 py-6">
+                        <div class="max-w-2xl mx-auto">
+                            <h3 class="text-xl font-bold text-gray-800 mb-4">
+                                Actualizar Stock: {{ producto.nombre }}
+                            </h3>
+                            
+                            <form method="post" action="{% url 'tienda:bodeguero_actualizar_stock' producto.id %}" class="space-y-4">
+                                {% csrf_token %}
+                                
+                                <div class="grid grid-cols-3 gap-4">
+                                    <!-- Agregar -->
+                                    <div class="border rounded-lg p-4 bg-white">
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Agregar al Stock</label>
+                                        <input type="number" name="cantidad" min="1" placeholder="0" 
+                                               class="w-full px-3 py-2 border rounded-lg mb-2">
+                                        <button type="submit" name="accion" value="agregar"
+                                                class="w-full bg-green-600 text-white py-2 rounded hover:bg-green-700">
+                                            <i class="fas fa-plus mr-1"></i>Agregar
+                                        </button>
+                                    </div>
+                                    
+                                    <!-- Restar -->
+                                    <div class="border rounded-lg p-4 bg-white">
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Restar del Stock</label>
+                                        <input type="number" name="cantidad" min="1" max="{{ producto.stock }}" placeholder="0"
+                                               class="w-full px-3 py-2 border rounded-lg mb-2">
+                                        <button type="submit" name="accion" value="restar"
+                                                class="w-full bg-yellow-600 text-white py-2 rounded hover:bg-yellow-700">
+                                            <i class="fas fa-minus mr-1"></i>Restar
+                                        </button>
+                                    </div>
+                                    
+                                    <!-- Establecer -->
+                                    <div class="border rounded-lg p-4 bg-white">
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Establecer Stock</label>
+                                        <input type="number" name="cantidad" min="0" placeholder="0"
+                                               class="w-full px-3 py-2 border rounded-lg mb-2">
+                                        <button type="submit" name="accion" value="establecer"
+                                                class="w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700">
+                                            <i class="fas fa-equals mr-1"></i>Establecer
+                                        </button>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex justify-end">
+                                    <button type="button" data-action="cerrar-modal" data-producto-id="{{ producto.id }}"
+                                            class="bg-gray-200 text-gray-800 px-6 py-2 rounded-lg hover:bg-gray-300">
+                                        Cancelar
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                
+                <script>
+                    document.addEventListener('DOMContentLoaded', function() {
+                        document.querySelectorAll('[data-action="abrir-modal"]').forEach(function(btn) {
+                            btn.addEventListener('click', function() {
+                                const productoId = this.getAttribute('data-producto-id');
+                                document.getElementById('modal-stock-' + productoId).classList.remove('hidden');
+                            });
+                        });
+                        
+                        document.querySelectorAll('[data-action="cerrar-modal"]').forEach(function(btn) {
+                            btn.addEventListener('click', function() {
+                                const productoId = this.getAttribute('data-producto-id');
+                                document.getElementById('modal-stock-' + productoId).classList.add('hidden');
+                            });
+                        });
+                    });
+                </script>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="px-6 py-12 text-center text-gray-500">
+                        <i class="fas fa-boxes text-6xl mb-4"></i>
+                        <p>No se encontraron productos</p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

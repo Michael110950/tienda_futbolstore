@@ -1,0 +1,111 @@
+{% extends 'tienda/base.html' %}
+
+{% block title %}Registro - FútbolStore{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto">
+    <div class="bg-white rounded-lg shadow-lg p-8">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <i class="fas fa-user-plus text-5xl text-blue-600 mb-4"></i>
+            <h1 class="text-3xl font-bold text-gray-800">Crear Cuenta</h1>
+            <p class="text-gray-600 mt-2">Regístrate para comenzar a comprar</p>
+        </div>
+
+        <!-- Formulario -->
+        <form method="post" class="space-y-6">
+            {% csrf_token %}
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Username -->
+                <div class="md:col-span-2">
+                    <label for="{{ form.username.id_for_label }}" class="block text-gray-700 font-medium mb-2">
+                        <i class="fas fa-user mr-2"></i>Usuario
+                    </label>
+                    {{ form.username }}
+                    {% if form.username.errors %}
+                        <p class="text-red-500 text-sm mt-1">{{ form.username.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <!-- Email -->
+                <div class="md:col-span-2">
+                    <label for="{{ form.email.id_for_label }}" class="block text-gray-700 font-medium mb-2">
+                        <i class="fas fa-envelope mr-2"></i>Email
+                    </label>
+                    {{ form.email }}
+                    {% if form.email.errors %}
+                        <p class="text-red-500 text-sm mt-1">{{ form.email.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <!-- Teléfono -->
+                <div>
+                    <label for="{{ form.telefono.id_for_label }}" class="block text-gray-700 font-medium mb-2">
+                        <i class="fas fa-phone mr-2"></i>Teléfono (opcional)
+                    </label>
+                    {{ form.telefono }}
+                    {% if form.telefono.errors %}
+                        <p class="text-red-500 text-sm mt-1">{{ form.telefono.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <!-- Dirección -->
+                <div class="md:col-span-2">
+                    <label for="{{ form.direccion.id_for_label }}" class="block text-gray-700 font-medium mb-2">
+                        <i class="fas fa-map-marker-alt mr-2"></i>Dirección (opcional)
+                    </label>
+                    {{ form.direccion }}
+                    {% if form.direccion.errors %}
+                        <p class="text-red-500 text-sm mt-1">{{ form.direccion.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <!-- Password1 -->
+                <div>
+                    <label for="{{ form.password1.id_for_label }}" class="block text-gray-700 font-medium mb-2">
+                        <i class="fas fa-lock mr-2"></i>Contraseña
+                    </label>
+                    {{ form.password1 }}
+                    {% if form.password1.errors %}
+                        <p class="text-red-500 text-sm mt-1">{{ form.password1.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <!-- Password2 -->
+                <div>
+                    <label for="{{ form.password2.id_for_label }}" class="block text-gray-700 font-medium mb-2">
+                        <i class="fas fa-lock mr-2"></i>Confirmar Contraseña
+                    </label>
+                    {{ form.password2 }}
+                    {% if form.password2.errors %}
+                        <p class="text-red-500 text-sm mt-1">{{ form.password2.errors.0 }}</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Submit Button -->
+            <button type="submit" class="w-full bg-blue-600 text-white py-3 rounded-lg font-bold hover:bg-blue-700 transition">
+                <i class="fas fa-user-plus mr-2"></i>Crear Cuenta
+            </button>
+        </form>
+
+        <!-- Login Link -->
+        <div class="mt-6 text-center">
+            <p class="text-gray-600">
+                ¿Ya tienes cuenta? 
+                <a href="{% url 'tienda:login' %}" class="text-blue-600 hover:text-blue-700 font-medium">
+                    Inicia sesión aquí
+                </a>
+            </p>
+        </div>
+
+        <!-- Back to Home -->
+        <div class="mt-4 text-center">
+            <a href="{% url 'tienda:home' %}" class="text-gray-500 hover:text-gray-700">
+                <i class="fas fa-arrow-left mr-2"></i>Volver al inicio
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

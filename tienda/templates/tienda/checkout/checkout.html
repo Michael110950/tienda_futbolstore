@@ -1,0 +1,209 @@
+{% extends 'tienda/base.html' %}
+
+{% block title %}Checkout - FútbolStore{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto">
+    <h1 class="text-4xl font-bold text-gray-800 mb-8">
+        <i class="fas fa-credit-card mr-3"></i>Finalizar Compra
+    </h1>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Formulario de Checkout -->
+        <div class="lg:col-span-2">
+            <form method="POST" action="{% url 'tienda:procesar_pago' %}" id="checkout-form" class="space-y-6">
+                {% csrf_token %}
+                
+                <!-- Información de Envío -->
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-4">
+                        <i class="fas fa-shipping-fast mr-2"></i>Información de Envío
+                    </h2>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-gray-700 font-medium mb-2">Dirección de Envío *</label>
+                            <textarea name="direccion_envio" required 
+                                      class="w-full border rounded-lg p-3 focus:ring-2 focus:ring-blue-500 focus:outline-none" 
+                                      rows="3" placeholder="Calle, número, ciudad, código postal">{{ user.direccion }}</textarea>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-gray-700 font-medium mb-2">Teléfono de Contacto *</label>
+                            <input type="tel" name="telefono" required 
+                                   class="w-full border rounded-lg p-3 focus:ring-2 focus:ring-blue-500 focus:outline-none" 
+                                   placeholder="+593 99 999 9999" value="{{ user.telefono }}">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-gray-700 font-medium mb-2">Notas del Pedido (Opcional)</label>
+                            <textarea name="notas" 
+                                      class="w-full border rounded-lg p-3 focus:ring-2 focus:ring-blue-500 focus:outline-none" 
+                                      rows="2" placeholder="Instrucciones especiales de entrega..."></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Información de Pago -->
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-4">
+                        <i class="fas fa-lock mr-2"></i>Información de Pago
+                    </h2>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-gray-700 font-medium mb-2">Número de Tarjeta *</label>
+                            <input type="text" name="numero_tarjeta" id="numero_tarjeta" required 
+                                   class="w-full border rounded-lg p-3 focus:ring-2 focus:ring-blue-500 focus:outline-none" 
+                                   placeholder="1234 5678 9012 3456"
+                                   maxlength="19">
+                            <p class="text-xs text-gray-500 mt-1">
+                                <i class="fas fa-info-circle mr-1"></i>Ingresa 16 dígitos (sin espacios o con espacios)
+                            </p>
+                        </div>
+
+                        <div>
+                            <label class="block text-gray-700 font-medium mb-2">Nombre del Titular *</label>
+                            <input type="text" name="nombre_titular" required 
+                                   class="w-full border rounded-lg p-3 focus:ring-2 focus:ring-blue-500 focus:outline-none" 
+                                   placeholder="NOMBRE APELLIDO"
+                                   value="{{ user.get_full_name|upper }}"
+                                   style="text-transform: uppercase;">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-gray-700 font-medium mb-2">Fecha de Expiración *</label>
+                                <input type="text" name="fecha_expiracion" id="fecha_expiracion" required 
+                                       class="w-full border rounded-lg p-3 focus:ring-2 focus:ring-blue-500 focus:outline-none" 
+                                       placeholder="MM/YY"
+                                       maxlength="5">
+                            </div>
+
+                            <div>
+                                <label class="block text-gray-700 font-medium mb-2">CVV *</label>
+                                <input type="text" name="cvv" id="cvv" required 
+                                       class="w-full border rounded-lg p-3 focus:ring-2 focus:ring-blue-500 focus:outline-none" 
+                                       placeholder="123"
+                                       maxlength="4">
+                                <p class="text-xs text-gray-500 mt-1">3 o 4 dígitos</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Iconos de tarjetas -->
+                    <div class="mt-4 flex items-center justify-center space-x-4 text-3xl text-gray-400">
+                        <i class="fab fa-cc-visa"></i>
+                        <i class="fab fa-cc-mastercard"></i>
+                        <i class="fab fa-cc-amex"></i>
+                    </div>
+                </div>
+
+                <!-- Botón de Pago -->
+                <button type="submit" 
+                        class="w-full bg-green-600 text-white py-4 rounded-lg font-bold text-lg hover:bg-green-700 transition">
+                    <i class="fas fa-lock mr-2"></i>Pagar ${{ total|floatformat:2 }}
+                </button>
+
+                <div class="text-center text-sm text-gray-600">
+                    <i class="fas fa-shield-alt mr-1"></i>
+                    Pago 100% seguro y encriptado
+                </div>
+            </form>
+        </div>
+
+        <!-- Resumen del Pedido -->
+        <div class="lg:col-span-1">
+            <div class="bg-white rounded-lg shadow-lg p-6 sticky top-4">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6">Resumen</h2>
+
+                <!-- Productos -->
+                <div class="space-y-3 mb-6 max-h-64 overflow-y-auto">
+                    {% for item in items %}
+                    <div class="flex items-center space-x-3 text-sm">
+                        <div class="w-16 h-16 bg-gray-100 rounded flex-shrink-0">
+                            {% if item.producto.imagen %}
+                            <img src="{{ item.producto.imagen.url }}" class="w-full h-full object-cover rounded">
+                            {% else %}
+                            <i class="fas fa-image text-gray-300 text-2xl flex items-center justify-center h-full"></i>
+                            {% endif %}
+                        </div>
+                        <div class="flex-1">
+                            <p class="font-medium text-gray-800">{{ item.producto.nombre }}</p>
+                            <p class="text-gray-600">{{ item.cantidad }}x ${{ item.producto.precio }}</p>
+                        </div>
+                        <span class="font-bold">${{ item.get_subtotal }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Totales -->
+                <div class="border-t pt-4 space-y-2">
+                    <div class="flex justify-between text-gray-700">
+                        <span>Subtotal</span>
+                        <span>${{ subtotal|floatformat:2 }}</span>
+                    </div>
+                    <div class="flex justify-between text-gray-700">
+                        <span>IVA (15%)</span>
+                        <span>${{ iva|floatformat:2 }}</span>
+                    </div>
+                    <div class="flex justify-between text-gray-700">
+                        <span>Envío</span>
+                        <span class="text-green-600 font-medium">Gratis</span>
+                    </div>
+                    <div class="border-t pt-2 mt-2">
+                        <div class="flex justify-between text-xl font-bold text-gray-800">
+                            <span>Total</span>
+                            <span class="text-green-600">${{ total|floatformat:2 }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Garantías -->
+                <div class="mt-6 pt-6 border-t space-y-3">
+                    <div class="flex items-center text-sm text-gray-600">
+                        <i class="fas fa-shield-alt text-green-500 mr-2"></i>
+                        <span>Pago 100% seguro</span>
+                    </div>
+                    <div class="flex items-center text-sm text-gray-600">
+                        <i class="fas fa-truck text-blue-500 mr-2"></i>
+                        <span>Envío gratis</span>
+                    </div>
+                    <div class="flex items-center text-sm text-gray-600">
+                        <i class="fas fa-undo text-purple-500 mr-2"></i>
+                        <span>Devoluciones hasta 30 días</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Formatear número de tarjeta automáticamente
+    document.getElementById('numero_tarjeta').addEventListener('input', function(e) {
+        let value = e.target.value.replace(/\s/g, '');
+        let formattedValue = value.match(/.{1,4}/g)?.join(' ') || value;
+        e.target.value = formattedValue;
+    });
+
+    // Formatear fecha de expiración
+    document.getElementById('fecha_expiracion').addEventListener('input', function(e) {
+        let value = e.target.value.replace(/\D/g, '');
+        if (value.length >= 2) {
+            value = value.substring(0, 2) + '/' + value.substring(2, 4);
+        }
+        e.target.value = value;
+    });
+
+    // Solo números en CVV
+    document.getElementById('cvv').addEventListener('input', function(e) {
+        e.target.value = e.target.value.replace(/\D/g, '');
+    });
+
+    // Convertir nombre a mayúsculas
+    document.querySelector('input[name="nombre_titular"]').addEventListener('input', function(e) {
+        e.target.value = e.target.value.toUpperCase();
+    });
+</script>
+{% endblock %}
